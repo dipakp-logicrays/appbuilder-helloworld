@@ -113,6 +113,11 @@ aio app deploy
 ```
 This deploys your `hello` action to **Adobe I/O Runtime** and uploads your `web-src/` frontend bundle to **Adobe CDN** for your linked **Stage** workspace.
 
+> **Troubleshooting `experience.adobe.com/#/custom-apps/` redirect error:**
+> If `aio app dev` or `aio app run` opens `https://experience.adobe.com/?devMode=true#/custom-apps/?localDevUrl=...` and redirects with *"You don't have access to the linked application for that organization"*, that is because personal **App Builder Trial** orgs often do not include the **Experience Cloud Shell (`dx/excshell/1`)** entitlement.
+> - Use the direct local URL (`https://localhost:9080` or the port printed in your terminal) for local testing.
+> - Or check [Adobe Admin Console](https://adminconsole.adobe.com) under your org (**Products**) to confirm whether an App Builder / Experience Cloud product profile is assigned to your user.
+
 To remove deployed actions and static assets later:
 ```bash
 aio app undeploy
@@ -120,28 +125,26 @@ aio app undeploy
 
 ---
 
-### Step 6: Where to See Your Deployed App & Logs
+### Step 6: Where to See Your Deployed App & Links
 
-After running `aio app deploy` (or `aio app run`), check output in these places:
+After running `aio app deploy`, you can inspect your deployed application and logs here:
 
 1. **Live Frontend Website (Adobe CDN)**
-   - Printed by `aio app deploy`, and stored in `.aio` under `workspace.app_url`:
-     `https://4467363-668copperantlion-stage.adobeio-static.net`
-   - *(Note: App Builder static CDN apps may require Experience Cloud Shell / org session depending on workspace settings; check the exact URLs printed by `aio app deploy`.)*
+   - [https://4467363-668copperantlion-stage.adobeio-static.net](https://4467363-668copperantlion-stage.adobeio-static.net)
+   - *(Also stored in `.aio` under `workspace.app_url` and printed in your terminal at the end of `aio app deploy`.)*
 
 2. **Live Backend Action URL (Adobe I/O Runtime)**
-   - Test with `curl` or browser:
+   - Endpoint: `https://4467363-668copperantlion-stage.adobeioruntime.net/api/v1/web/helloworld/hello`
+   - Test with `curl`:
      ```bash
      curl -X POST https://4467363-668copperantlion-stage.adobeioruntime.net/api/v1/web/helloworld/hello \
        -H "Content-Type: application/json" \
        -d '{"name":"App Builder"}'
      ```
 
-3. **Adobe Developer Console (Portal)**
-   - Open [Adobe Developer Console](https://developer.adobe.com/console)
-   - Select Organization: **`developer.a147-gmail.com`**
-   - Open Project: **`First App`** -> Workspace: **`Stage`**
-   - Here you can view your Runtime namespace (`4467363-668copperantlion-stage`), credentials, enabled services, and deployment/app configuration.
+3. **Adobe Developer Console & Admin Console (Portals)**
+   - **Developer Console:** [https://developer.adobe.com/console](https://developer.adobe.com/console) -> Organization **`developer.a147-gmail.com`** -> Project **`First App`** -> Workspace **`Stage`** (view Runtime namespace `4467363-668copperantlion-stage`, credentials, and deployed services).
+   - **Admin Console:** [https://adminconsole.adobe.com](https://adminconsole.adobe.com) -> Check **Products** and user roles/product profiles for your organization.
 
 4. **CLI Logs, Activations & Project Info**
    ```bash

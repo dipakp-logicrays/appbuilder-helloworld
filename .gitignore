@@ -6,5 +6,6 @@ coverage
 .env*
 !.env.example
 .aio
+.aws.tmp.creds.json
 web-src/src/config.json
 .DS_Store
