@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import actionConfig from './config.json'
 
 const SAMPLE_METRICS = [
-  { label: 'Active Actions', value: '1', note: 'helloworld/hello' },
+  { label: 'Active Actions', value: '2', note: 'hello & goodbye' },
   { label: 'Environment', value: 'Stage', note: 'Adobe I/O Runtime' },
   { label: 'Frontend Stack', value: 'React 18', note: 'Parcel Static Bundle' },
   { label: 'Avg Response', value: '42 ms', note: 'Sample telemetry' }
@@ -32,20 +32,21 @@ const SAMPLE_ITEMS = [
   { id: 'APP-103', name: 'Catalog Sync Worker', owner: 'Team Stage', status: 'Draft', updated: '2 days ago' }
 ]
 
-function resolveHelloUrl () {
+function resolveActionUrl (actionName) {
   if (!actionConfig || typeof actionConfig !== 'object') {
     return ''
   }
-  return actionConfig['helloworld/hello'] || actionConfig.hello || Object.values(actionConfig)[0] || ''
+  return actionConfig[`helloworld/${actionName}`] || actionConfig[actionName] || ''
 }
 
 export default function App () {
   const [name, setName] = useState('Dipak')
+  const [selectedAction, setSelectedAction] = useState('hello')
   const [loading, setLoading] = useState(false)
   const [response, setResponse] = useState(null)
   const [error, setError] = useState('')
 
-  const actionUrl = resolveHelloUrl()
+  const actionUrl = resolveActionUrl(selectedAction)
 
   async function handleInvoke (event) {
     event.preventDefault()
@@ -53,7 +54,7 @@ export default function App () {
     setResponse(null)
 
     if (!actionUrl) {
-      setError('Action URL not generated yet. Run `aio app run` or `aio app build` to populate config.json.')
+      setError(`URL for helloworld/${selectedAction} not generated yet. Run \`aio app run\` or \`aio app build\` to populate config.json.`)
       return
     }
 
@@ -103,8 +104,9 @@ export default function App () {
           <span className="pill">Starter Template · Stage Workspace</span>
           <h1>Build fast serverless apps on Adobe App Builder</h1>
           <p className="hero-copy">
-            This is a clean starter webpage combining a React frontend in <code>web-src/</code> with a
-            Node.js Adobe I/O Runtime action in <code>actions/hello/index.js</code>.
+            This is a clean starter webpage combining a React frontend in <code>web-src/</code> with
+            Node.js Adobe I/O Runtime actions in <code>actions/hello/index.js</code> and{' '}
+            <code>actions/goodbye/index.js</code>.
           </p>
           <div className="hero-actions">
             <a className="btn btn-primary" href="#action-demo">Test Live Action</a>
@@ -127,7 +129,7 @@ export default function App () {
             <div>
               <h2>Live Runtime Action Demo</h2>
               <p className="muted">
-                Calls your <code>helloworld/hello</code> Adobe I/O Runtime web action and renders the JSON output.
+                Calls your <code>helloworld/{selectedAction}</code> Adobe I/O Runtime web action and renders the JSON output.
               </p>
             </div>
             <span className={`status-dot ${actionUrl ? 'online' : 'offline'}`}>
@@ -138,6 +140,21 @@ export default function App () {
           <form className="demo-form" onSubmit={handleInvoke}>
             <label className="field-label" htmlFor="name-input">Your Name</label>
             <div className="input-row">
+              <select
+                id="action-select"
+                aria-label="Runtime Action"
+                className="text-input"
+                value={selectedAction}
+                onChange={(e) => {
+                  setSelectedAction(e.target.value)
+                  setError('')
+                  setResponse(null)
+                }}
+                style={{ maxWidth: '200px' }}
+              >
+                <option value="hello">helloworld/hello</option>
+                <option value="goodbye">helloworld/goodbye</option>
+              </select>
               <input
                 id="name-input"
                 type="text"

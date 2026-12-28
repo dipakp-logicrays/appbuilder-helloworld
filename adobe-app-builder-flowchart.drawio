@@ -1,0 +1,242 @@
+<mxfile host="app.diagrams.net" modified="2026-12-28T05:54:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="adobe-app-builder-flow" name="Adobe App Builder Architecture &amp; Flow">
+    <mxGraphModel dx="1680" dy="1180" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1140" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title Banner -->
+        <mxCell id="title_banner" value="&lt;b style=&quot;font-size:18px&quot;&gt;How Adobe App Builder Works&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:12px;color:#CBD5E1&quot;&gt;Developer Workflow (aio CLI), Runtime Request-Response Lifecycle, Auth &amp;amp; Event-Driven Integrations&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E293B;strokeColor=#0F172A;fontColor=#F8FAFC;arcSize=12;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1520" height="64" as="geometry" />
+        </mxCell>
+
+        <!-- ZONE 1: Developer Lifecycle & Deployment Pipeline -->
+        <mxCell id="zone1" value="1. Developer Lifecycle &amp; Deployment Pipeline (Adobe Developer Console + aio CLI)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=2;arcSize=4;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontStyle=1;fontSize=14;fontColor=#1D4ED8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="104" width="1520" height="190" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d1" value="&lt;b&gt;1. Developer Console Setup&lt;/b&gt;&lt;br&gt;&lt;hr style=&quot;border-color:#BFDBFE&quot;&gt;&lt;font style=&quot;font-size:11px&quot;&gt;• Create App Builder Project&lt;br&gt;• Configure Stage / Prod Workspaces&lt;br&gt;• Add APIs, Auth &amp;amp; Event Providers&lt;br&gt;• Generates &lt;b&gt;.aio&lt;/b&gt; &amp;amp; &lt;b&gt;.env&lt;/b&gt; credentials&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.5;fontColor=#1E293B;verticalAlign=top;spacingTop=8;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="65" y="156" width="245" height="114" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d2" value="&lt;b&gt;2. Code &amp;amp; Manifest&lt;/b&gt;&lt;br&gt;&lt;hr style=&quot;border-color:#BFDBFE&quot;&gt;&lt;font style=&quot;font-size:11px&quot;&gt;• &lt;b&gt;web-src/&lt;/b&gt;: React / Spectrum UI&lt;br&gt;• &lt;b&gt;actions/&lt;/b&gt;: Node.js Serverless Actions&lt;br&gt;• &lt;b&gt;app.config.yaml&lt;/b&gt;: Declares packages,&lt;br&gt;&amp;nbsp;&amp;nbsp;runtime, inputs &amp;amp; auth annotations&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.5;fontColor=#1E293B;verticalAlign=top;spacingTop=8;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="365" y="156" width="245" height="114" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d3" value="&lt;b&gt;3. Local Dev &amp;amp; Testing&lt;/b&gt;&lt;br&gt;&lt;hr style=&quot;border-color:#BFDBFE&quot;&gt;&lt;font style=&quot;font-size:11px&quot;&gt;• &lt;b&gt;aio app dev&lt;/b&gt;: Local UI + Local Actions&lt;br&gt;• &lt;b&gt;aio app run&lt;/b&gt;: Local UI + Stage Runtime&lt;br&gt;• &lt;b&gt;npm test&lt;/b&gt; (Jest) &amp;amp; &lt;b&gt;npm run lint&lt;/b&gt;&lt;br&gt;• Hot reload on https://localhost:9080&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.5;fontColor=#1E293B;verticalAlign=top;spacingTop=8;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="665" y="156" width="245" height="114" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d4" value="&lt;b&gt;4. Build Bundle&lt;/b&gt;&lt;br&gt;&lt;hr style=&quot;border-color:#BFDBFE&quot;&gt;&lt;font style=&quot;font-size:11px&quot;&gt;• &lt;b&gt;aio app build&lt;/b&gt;&lt;br&gt;• Parcel bundles &lt;b&gt;web-src/&lt;/b&gt; into &lt;b&gt;dist/&lt;/b&gt;&lt;br&gt;• Packages &lt;b&gt;actions/&lt;/b&gt; for OpenWhisk&lt;br&gt;• Writes action URLs to &lt;b&gt;config.json&lt;/b&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.5;fontColor=#1E293B;verticalAlign=top;spacingTop=8;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="965" y="156" width="245" height="114" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d5" value="&lt;b&gt;5. Deploy to Adobe Cloud&lt;/b&gt;&lt;br&gt;&lt;hr style=&quot;border-color:#BFDBFE&quot;&gt;&lt;font style=&quot;font-size:11px&quot;&gt;• &lt;b&gt;aio app deploy&lt;/b&gt;&lt;br&gt;• Uploads static UI assets to Adobe CDN&lt;br&gt;• Deploys actions to Adobe I/O Runtime&lt;br&gt;• Registers triggers, rules &amp;amp; sequences&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontColor=#1E293B;verticalAlign=top;spacingTop=8;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="1265" y="156" width="265" height="114" as="geometry" />
+        </mxCell>
+
+        <!-- Zone 1 Arrows -->
+        <mxCell id="e_d1_d2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2563EB;strokeWidth=2;endArrow=classic;" edge="1" parent="1" source="d1" target="d2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_d2_d3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2563EB;strokeWidth=2;endArrow=classic;" edge="1" parent="1" source="d2" target="d3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_d3_d4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2563EB;strokeWidth=2;endArrow=classic;" edge="1" parent="1" source="d3" target="d4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_d4_d5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2563EB;strokeWidth=2;endArrow=classic;" edge="1" parent="1" source="d4" target="d5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ZONE 2: Runtime Request & Execution Flow -->
+        <mxCell id="zone2" value="2. Runtime Request &amp; Execution Flowchart (Production HTTPS Lifecycle)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#475569;strokeWidth=2;arcSize=3;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontStyle=1;fontSize=14;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="40" y="344" width="1520" height="426" as="geometry" />
+        </mxCell>
+
+        <!-- Deployment Dashed Arrows (Zone 1 -> Zone 2) -->
+        <mxCell id="e_deploy_ui" value="Deploys Static SPA" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2563EB;strokeWidth=1.5;dashed=1;dashPattern=6 4;endArrow=classic;fontSize=11;fontColor=#1D4ED8;labelBackgroundColor=#FFFFFF;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="d5" target="r_ui">
+          <mxGeometry x="-0.45" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1331" y="318" />
+              <mxPoint x="323" y="318" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_deploy_act" value="Deploys Actions &amp; Manifest" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#7C3AED;strokeWidth=1.5;dashed=1;dashPattern=6 4;endArrow=classic;fontSize=11;fontColor=#6D28D9;labelBackgroundColor=#FFFFFF;exitX=0.65;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="d5" target="r_runtime">
+          <mxGeometry x="-0.15" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1437" y="318" />
+              <mxPoint x="1220" y="318" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Zone 2 Nodes -->
+        <mxCell id="r_user" value="&lt;b&gt;User / Browser&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Opens App URL or&lt;br&gt;Experience Cloud Shell&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#10B981;strokeWidth=2;fontColor=#065F46;arcSize=50;" vertex="1" parent="1">
+          <mxGeometry x="65" y="480" width="145" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r_ui" value="&lt;b&gt;Frontend SPA (Adobe CDN)&lt;/b&gt;&lt;br&gt;&lt;hr style=&quot;border-color:#93C5FD&quot;&gt;&lt;font style=&quot;font-size:11px&quot;&gt;• React + Spectrum Web UI (&lt;b&gt;web-src/&lt;/b&gt;)&lt;br&gt;• Runs in ExC Shell or Standalone&lt;br&gt;• Reads action URLs from &lt;b&gt;config.json&lt;/b&gt;&lt;br&gt;• Calls backend via HTTPS &lt;b&gt;fetch()&lt;/b&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontColor=#1E293B;verticalAlign=top;spacingTop=8;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="265" y="460" width="230" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r_ims" value="&lt;b&gt;Adobe IMS (Identity)&lt;/b&gt;&lt;br&gt;&lt;hr style=&quot;border-color:#FDBA74&quot;&gt;&lt;font style=&quot;font-size:11px&quot;&gt;• Authenticates User / OAuth S2S&lt;br&gt;• Issues JWT / Bearer Access Token&lt;br&gt;• Provides Org &amp;amp; Tenant Context&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#EA580C;strokeWidth=1.5;fontColor=#1E293B;verticalAlign=top;spacingTop=8;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="265" y="640" width="230" height="96" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r_auth_chk" value="&lt;b&gt;require-adobe-auth&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;enabled in&lt;br&gt;app.config.yaml?&lt;/font&gt;" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontColor=#78350F;" vertex="1" parent="1">
+          <mxGeometry x="565" y="460" width="180" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r_verify" value="&lt;b&gt;API Gateway &amp;amp; IMS Auth Check&lt;/b&gt;&lt;br&gt;&lt;hr style=&quot;border-color:#FCD34D&quot;&gt;&lt;font style=&quot;font-size:11px&quot;&gt;• Validates Bearer token &amp;amp; x-gw-ims-org-id&lt;br&gt;• Rejects invalid calls with 401/403&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;fontColor=#1E293B;verticalAlign=top;spacingTop=8;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="815" y="418" width="220" height="82" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r_public" value="&lt;b&gt;Public Web Action Route&lt;/b&gt;&lt;br&gt;&lt;hr style=&quot;border-color:#86EFAC&quot;&gt;&lt;font style=&quot;font-size:11px&quot;&gt;• Direct HTTPS endpoint (&lt;b&gt;web: 'yes'&lt;/b&gt;)&lt;br&gt;• Example: &lt;b&gt;helloworld/hello&lt;/b&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=1.5;fontColor=#1E293B;verticalAlign=top;spacingTop=8;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="815" y="546" width="220" height="82" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r_runtime" value="&lt;b&gt;Adobe I/O Runtime&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;color:#5B21B6&quot;&gt;(Apache OpenWhisk Serverless Compute)&lt;/font&gt;&lt;br&gt;&lt;hr style=&quot;border-color:#C4B5FD&quot;&gt;&lt;font style=&quot;font-size:11px&quot;&gt;• Spins up Node.js container on demand&lt;br&gt;• Executes &lt;b&gt;main(params)&lt;/b&gt; in &lt;b&gt;actions/&lt;/b&gt;&lt;br&gt;• Injects request params &amp;amp; default inputs&lt;br&gt;• Auto-scales &amp;amp; runs statelessly&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#7C3AED;strokeWidth=2;fontColor=#1E293B;verticalAlign=top;spacingTop=8;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="450" width="240" height="140" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r_resp" value="&lt;b&gt;HTTP JSON Response&lt;/b&gt;&lt;br&gt;&lt;hr style=&quot;border-color:#5EEAD4&quot;&gt;&lt;font style=&quot;font-size:11px&quot;&gt;• statusCode: 200&lt;br&gt;• Content-Type: JSON&lt;br&gt;• Returned to SPA&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CCFBF1;strokeColor=#0D9488;strokeWidth=2;fontColor=#1E293B;verticalAlign=top;spacingTop=8;spacingLeft=6;spacingRight=6;" vertex="1" parent="1">
+          <mxGeometry x="1395" y="465" width="140" height="110" as="geometry" />
+        </mxCell>
+
+        <!-- Zone 2 Arrows -->
+        <mxCell id="e_user_ui" value="1. Loads App" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#059669;strokeWidth=2;endArrow=classic;fontSize=11;fontColor=#065F46;labelBackgroundColor=#F8FAFC;" edge="1" parent="1" source="r_user" target="r_ui">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_ui_ims" value="Login / Token" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#EA580C;strokeWidth=1.5;startArrow=classic;endArrow=classic;fontSize=11;fontColor=#C2410C;labelBackgroundColor=#F8FAFC;" edge="1" parent="1" source="r_ui" target="r_ims">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_ui_auth" value="2. Invoke" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#334155;strokeWidth=2;endArrow=classic;fontSize=11;fontColor=#1E293B;labelBackgroundColor=#F8FAFC;" edge="1" parent="1" source="r_ui" target="r_auth_chk">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_auth_true" value="true (Protected)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#D97706;strokeWidth=2;endArrow=classic;fontSize=11;fontColor=#B45309;labelBackgroundColor=#F8FAFC;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="r_auth_chk" target="r_verify">
+          <mxGeometry x="-0.2" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="655" y="459" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_auth_false" value="false (Open)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#16A34A;strokeWidth=2;endArrow=classic;fontSize=11;fontColor=#15803D;labelBackgroundColor=#F8FAFC;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="r_auth_chk" target="r_public">
+          <mxGeometry x="-0.2" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="655" y="587" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_verify_rt" value="Valid" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#D97706;strokeWidth=2;endArrow=classic;fontSize=11;fontColor=#B45309;labelBackgroundColor=#F8FAFC;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.32;entryDx=0;entryDy=0;" edge="1" parent="1" source="r_verify" target="r_runtime">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1068" y="459" />
+              <mxPoint x="1068" y="495" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_public_rt" value="Params" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#16A34A;strokeWidth=2;endArrow=classic;fontSize=11;fontColor=#15803D;labelBackgroundColor=#F8FAFC;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.68;entryDx=0;entryDy=0;" edge="1" parent="1" source="r_public" target="r_runtime">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1068" y="587" />
+              <mxPoint x="1068" y="545" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_rt_resp" value="3. Result" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#0D9488;strokeWidth=2;endArrow=classic;fontSize=11;fontColor=#0F766E;labelBackgroundColor=#F8FAFC;" edge="1" parent="1" source="r_runtime" target="r_resp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_resp_ui" value="4. JSON Response Rendered in UI" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#0D9488;strokeWidth=2;endArrow=classic;fontSize=11;fontColor=#0F766E;labelBackgroundColor=#F8FAFC;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="r_resp" target="r_ui">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1465" y="395" />
+              <mxPoint x="438" y="395" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ZONE 3: Platform Services, Storage, Events & External APIs -->
+        <mxCell id="zone3" value="3. Platform Services, Storage, External APIs &amp; Event-Driven Triggers" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAF5FF;strokeColor=#7C3AED;strokeWidth=2;arcSize=4;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontStyle=1;fontSize=14;fontColor=#5B21B6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="815" width="1520" height="295" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s_state" value="&lt;b&gt;Adobe I/O State &amp;amp; Files SDK&lt;/b&gt;&lt;br&gt;&lt;hr style=&quot;border-color:#DDD6FE&quot;&gt;&lt;font style=&quot;font-size:11px&quot;&gt;• &lt;b&gt;@adobe/aio-lib-state&lt;/b&gt; (Key-Value Store)&lt;br&gt;• &lt;b&gt;@adobe/aio-lib-files&lt;/b&gt; (Cloud Blob Storage)&lt;br&gt;• Persists state across stateless&lt;br&gt;&amp;nbsp;&amp;nbsp;serverless action invocations&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#8B5CF6;strokeWidth=1.5;fontColor=#1E293B;verticalAlign=top;spacingTop=8;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="75" y="870" width="310" height="130" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s_adobe_apis" value="&lt;b&gt;Adobe Experience Cloud APIs&lt;/b&gt;&lt;br&gt;&lt;hr style=&quot;border-color:#DDD6FE&quot;&gt;&lt;font style=&quot;font-size:11px&quot;&gt;• AEM, Adobe Commerce, Target, Analytics&lt;br&gt;• Authenticated via IMS OAuth S2S Token&lt;br&gt;• Accessed with &lt;b&gt;@adobe/aio-sdk&lt;/b&gt; clients&lt;br&gt;• Extends Adobe products out-of-process&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#8B5CF6;strokeWidth=1.5;fontColor=#1E293B;verticalAlign=top;spacingTop=8;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="435" y="870" width="310" height="130" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s_ext_apis" value="&lt;b&gt;3rd-Party &amp;amp; Custom APIs&lt;/b&gt;&lt;br&gt;&lt;hr style=&quot;border-color:#DDD6FE&quot;&gt;&lt;font style=&quot;font-size:11px&quot;&gt;• External REST / GraphQL / Databases&lt;br&gt;• Connects ERP, CRM, PIM &amp;amp; SaaS tools&lt;br&gt;• Runtime acts as secure Backend-for-Frontend&lt;br&gt;&amp;nbsp;&amp;nbsp;(hides API secrets in &lt;b&gt;.env&lt;/b&gt; / action inputs)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#8B5CF6;strokeWidth=1.5;fontColor=#1E293B;verticalAlign=top;spacingTop=8;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="795" y="870" width="310" height="130" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s_events" value="&lt;b&gt;Adobe I/O Events &amp;amp; Alarms (Async)&lt;/b&gt;&lt;br&gt;&lt;hr style=&quot;border-color:#FDBA74&quot;&gt;&lt;font style=&quot;font-size:11px&quot;&gt;• Product Events, Custom Webhooks &amp;amp; Cron&lt;br&gt;• Event Registrations -&amp;gt; Rules -&amp;gt; Actions&lt;br&gt;• Journaling API supports reliable replay&lt;br&gt;• Runs Runtime actions asynchronously&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;fontColor=#1E293B;verticalAlign=top;spacingTop=8;spacingLeft=8;spacingRight=8;" vertex="1" parent="1">
+          <mxGeometry x="1155" y="870" width="375" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- Zone 2 <-> Zone 3 Connectors -->
+        <mxCell id="e_rt_state" value="Read / Write State" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#7C3AED;strokeWidth=1.5;startArrow=classic;endArrow=classic;fontSize=11;fontColor=#5B21B6;labelBackgroundColor=#FFFFFF;exitX=0.35;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="r_runtime" target="s_state">
+          <mxGeometry x="0.65" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1184" y="792" />
+              <mxPoint x="230" y="792" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_rt_adobe" value="Call Adobe APIs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#7C3AED;strokeWidth=1.5;startArrow=classic;endArrow=classic;fontSize=11;fontColor=#5B21B6;labelBackgroundColor=#FFFFFF;exitX=0.35;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="r_runtime" target="s_adobe_apis">
+          <mxGeometry x="0.45" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1184" y="792" />
+              <mxPoint x="590" y="792" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_rt_ext" value="Call 3rd-Party APIs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#7C3AED;strokeWidth=1.5;startArrow=classic;endArrow=classic;fontSize=11;fontColor=#5B21B6;labelBackgroundColor=#FFFFFF;exitX=0.35;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="r_runtime" target="s_ext_apis">
+          <mxGeometry x="0.2" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1184" y="792" />
+              <mxPoint x="950" y="792" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_events_rt" value="Async Event / Cron Trigger&#xa;Invokes Action" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 4;endArrow=classic;fontSize=11;fontColor=#C2410C;labelBackgroundColor=#FFFFFF;exitX=0.39;exitY=0;exitDx=0;exitDy=0;entryX=0.83;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="s_events" target="r_runtime">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1300" y="720" />
+              <mxPoint x="1300" y="720" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Legend / Starter Mapping Strip -->
+        <mxCell id="legend_box" value="&lt;b&gt;Key &amp;amp; Starter Project Mapping:&lt;/b&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;font color=&quot;#2563EB&quot;&gt;■ Blue&lt;/font&gt; = CLI / Build / Frontend SPA (&lt;b&gt;web-src/&lt;/b&gt;)&amp;nbsp;&amp;nbsp;|&amp;nbsp;&amp;nbsp;&lt;font color=&quot;#D97706&quot;&gt;■ Amber/Orange&lt;/font&gt; = Adobe IMS Auth &amp;amp; Async Events&amp;nbsp;&amp;nbsp;|&amp;nbsp;&amp;nbsp;&lt;font color=&quot;#7C3AED&quot;&gt;■ Purple&lt;/font&gt; = I/O Runtime (&lt;b&gt;actions/hello/index.js&lt;/b&gt;) &amp;amp; SDKs&amp;nbsp;&amp;nbsp;|&amp;nbsp;&amp;nbsp;&lt;font color=&quot;#0D9488&quot;&gt;■ Green/Teal&lt;/font&gt; = Open Route &amp;amp; JSON Response&amp;nbsp;&amp;nbsp;|&amp;nbsp;&amp;nbsp;&lt;b&gt;---&lt;/b&gt; = Deploy / Async Trigger" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=1;fontColor=#334155;fontSize=11;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="75" y="1028" width="1455" height="56" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
