@@ -9,3 +9,10 @@ coverage
 .aws.tmp.creds.json
 web-src/src/config.json
 .DS_Store
+
+# Local Adobe API Mesh build/runtime artifacts
+.mesh
+.wrangler
+testMesh
+testMesh.txt
+wrangler.toml

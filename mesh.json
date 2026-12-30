@@ -1,0 +1,49 @@
+{
+  "meshConfig": {
+    "sources": [
+      {
+        "name": "HelloWorldActions",
+        "handler": {
+          "JsonSchema": {
+            "baseUrl": "https://4467363-668copperantlion-stage.adobeio-static.net/api/v1/web/helloworld",
+            "operationHeaders": {
+              "Content-Type": "application/json"
+            },
+            "operations": [
+              {
+                "type": "Query",
+                "field": "hello",
+                "path": "/hello",
+                "method": "POST",
+                "requestSchema": "./schemas/nameRequest.json",
+                "requestTypeName": "HelloWorldInput",
+                "responseSchema": "./schemas/messageResponse.json",
+                "responseTypeName": "HelloWorldResponse"
+              },
+              {
+                "type": "Query",
+                "field": "goodbye",
+                "path": "/goodbye",
+                "method": "POST",
+                "requestSchema": "./schemas/nameRequest.json",
+                "requestTypeName": "HelloWorldInput",
+                "responseSchema": "./schemas/messageResponse.json",
+                "responseTypeName": "HelloWorldResponse"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "files": [
+      {
+        "path": "./schemas/nameRequest.json",
+        "content": "{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"title\":\"HelloWorldInput\",\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"}}}"
+      },
+      {
+        "path": "./schemas/messageResponse.json",
+        "content": "{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"title\":\"HelloWorldResponse\",\"type\":\"object\",\"properties\":{\"message\":{\"type\":\"string\"},\"runtime\":{\"type\":\"string\"},\"timestamp\":{\"type\":\"string\"}}}"
+      }
+    ]
+  }
+}
