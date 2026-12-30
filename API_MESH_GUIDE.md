@@ -139,30 +139,25 @@ npm install --save-dev graphql-import-node
 
 ## Step 5: Run API Mesh Locally
 
-In this repository, `eslint-plugin-jest` pulls in **TypeScript 6.0.3** transitively, which causes `ts-node` inside the API Mesh plugin to fail with:
+This project pins TypeScript to `5.x` via `"overrides": { "typescript": "5" }` in [package.json](package.json) (so `eslint-plugin-jest` does not pull in TypeScript `6.0.x`, which triggers `TS5107` inside `ts-node`).
 
-```text
-error TS5107: Option 'moduleResolution=node10' is deprecated and will stop functioning in TypeScript 7.0.
+That means you can run API Mesh directly with a single command:
+
+```bash
+aio api-mesh:run mesh.json
 ```
 
-Remove any stale `testMesh/` folder and run with `TS_NODE_COMPILER_OPTIONS`:
+If you ever want a clean rebuild after changing schemas or sources:
 
 ```bash
 rm -rf testMesh
-TS_NODE_COMPILER_OPTIONS='{"ignoreDeprecations":"6.0"}' aio api-mesh:run mesh.json
-```
-
-Alternative if you hit any other TS 6 diagnostic:
-
-```bash
-rm -rf testMesh
-TS_NODE_IGNORE_DIAGNOSTICS=5107 aio api-mesh:run mesh.json
+aio api-mesh:run mesh.json
 ```
 
 To use a custom port instead of `5000`:
 
 ```bash
-TS_NODE_COMPILER_OPTIONS='{"ignoreDeprecations":"6.0"}' aio api-mesh:run mesh.json --port 9000
+aio api-mesh:run mesh.json --port 9000
 ```
 
 Once started, the local GraphQL endpoint and **Yoga GraphiQL** playground are available at:
@@ -171,7 +166,7 @@ Once started, the local GraphQL endpoint and **Yoga GraphiQL** playground are av
 http://localhost:5000/graphql
 ```
 
-> **Note:** `aio api-mesh:run` generates a temporary `testMesh/` directory in your project root. Avoid committing `testMesh/` to Git.
+> **Note:** `aio api-mesh:run` generates temporary local folders/files (`testMesh/`, `.mesh/`, `.wrangler/`, `testMesh.txt`, `wrangler.toml`) which are already gitignored in [.gitignore](.gitignore).
 
 ---
 
@@ -260,7 +255,7 @@ aio api-mesh:update mesh.json
 | --- | --- | --- |
 | `Command api-mesh not found` | Plugin not installed under the active Node version | Run `aio plugins` and `aio plugins:install @adobe/aio-cli-plugin-api-mesh` |
 | `Cannot find module 'graphql-import-node/register'` | Missing local preload module during `api-mesh:run` | Run `npm install --save-dev graphql-import-node` |
-| `error TS5107: Option 'moduleResolution=node10' is deprecated` | Transitive `typescript@6.0.3` picked up by `ts-node` | Run with `TS_NODE_COMPILER_OPTIONS='{"ignoreDeprecations":"6.0"}'` (or `TS_NODE_IGNORE_DIAGNOSTICS=5107`) |
+| `error TS5107: Option 'moduleResolution=node10' is deprecated` | Transitive `typescript@6.0.3` picked up by `ts-node` | Already fixed in this repo via `"overrides": { "typescript": "5" }` in [package.json](package.json). Run `npm install` if you still have TypeScript 6 locally. |
 | `Forbidden` on `aio api-mesh:create` | Stale CLI auth/cache, existing mesh, wrong `cli.env`, or missing org entitlement/product profile | Follow the checklist below |
 
 ### Checklist for `Forbidden` on `aio api-mesh:create`
@@ -319,6 +314,169 @@ query {
 
 ---
 
+## Local Magento 2.4.8 GraphQL Integration
+
+[mesh.json](mesh.json) connects your local Magento 2.4.8 instance (`http://localhost/m248/pub/` → GraphQL endpoint `http://localhost/m248/pub/graphql`) as the `MagentoGraphQL` source using the `graphql` handler:
+
+```json
+{
+  "name": "MagentoGraphQL",
+  "handler": {
+    "graphql": {
+      "endpoint": "http://localhost/m248/pub/graphql",
+      "operationHeaders": {
+        "Content-Type": "application/json",
+        "Store": "{context.headers['store']}",
+        "Authorization": "{context.headers['authorization']}"
+      }
+    }
+  }
+}
+```
+
+### How All Magento GraphQLs Work Through One Endpoint
+
+Because Magento is already a GraphQL API, using the `graphql` handler tells API Mesh to **automatically introspect the entire Magento schema**. You do **not** need to list Magento queries or mutations one by one — every Magento operation (`storeConfig`, `products`, `categories`, `customer`, `createEmptyCart`, `addProductsToCart`, `generateCustomerToken`, etc.) is exposed through the single API Mesh endpoint:
+
+```text
+http://localhost:5000/graphql
+```
+
+`operationHeaders` forwards these headers automatically when sent by your client:
+- `Store` — for multi-store views (e.g. `default`, `fr`, etc.)
+- `Authorization` — for authenticated customer/admin queries (e.g. `Bearer <token>`)
+
+### Start API Mesh With Magento
+
+```bash
+aio api-mesh:run mesh.json
+```
+
+*(Make sure your local Magento server at `http://localhost/m248/pub/graphql` is running before starting the mesh so schema introspection succeeds.)*
+
+### Example 1: Combined Query (HelloWorld Action + Magento 2.4.8)
+
+Run at `http://localhost:5000/graphql`:
+
+```graphql
+query {
+  hello(input: { name: "Dipak" }) {
+    message
+    timestamp
+  }
+  storeConfig {
+    store_code
+    store_name
+    base_url
+  }
+  products(search: "", pageSize: 5) {
+    total_count
+    items {
+      sku
+      name
+    }
+  }
+  categories(filters: {}) {
+    items {
+      id
+      name
+    }
+  }
+}
+```
+
+### Example 2: Magento Store & Product Search via `curl`
+
+```bash
+curl -X POST http://localhost:5000/graphql \
+  -H "Content-Type: application/json" \
+  -d '{"query":"{ storeConfig { store_code store_name base_url } products(search: \"\", pageSize: 3) { total_count items { sku name } } }"}'
+```
+
+### Example 3: Passing Magento Headers (Store View & Customer Token)
+
+In Yoga GraphiQL, open the **Headers** tab at the bottom and add:
+
+```json
+{
+  "store": "default",
+  "authorization": "Bearer YOUR_CUSTOMER_TOKEN"
+}
+```
+
+Then run an authenticated query:
+
+```graphql
+query {
+  customer {
+    firstname
+    lastname
+    email
+  }
+}
+```
+
+Or via `curl`:
+
+```bash
+curl -X POST http://localhost:5000/graphql \
+  -H "Content-Type: application/json" \
+  -H "store: default" \
+  -H "authorization: Bearer YOUR_CUSTOMER_TOKEN" \
+  -d '{"query":"{ customer { firstname lastname email } }"}'
+```
+
+### Example 4: Subscribe Email to Newsletter (Mutation)
+
+Core Magento 2 does **not** include a dedicated REST endpoint for guest newsletter subscriptions (`vendor/magento/module-newsletter/etc/` has no `webapi.xml`), so the built-in GraphQL mutation `subscribeEmailToNewsletter` is the recommended way — and it is already exposed through your API Mesh at `http://localhost:5000/graphql` with no extra `mesh.json` changes.
+
+Check whether newsletters are enabled:
+
+```graphql
+query {
+  storeConfig {
+    newsletter_enabled
+  }
+}
+```
+
+Subscribe an email (works for both guests and logged-in customers):
+
+```graphql
+mutation {
+  subscribeEmailToNewsletter(email: "test@example.com") {
+    status
+  }
+}
+```
+
+Expected response:
+
+```json
+{
+  "data": {
+    "subscribeEmailToNewsletter": {
+      "status": "SUBSCRIBED"
+    }
+  }
+}
+```
+
+Possible `status` values: `SUBSCRIBED`, `NOT_ACTIVE`, `UNSUBSCRIBED`, `UNCONFIRMED`.
+
+Via `curl`:
+
+```bash
+curl -X POST http://localhost:5000/graphql \
+  -H "Content-Type: application/json" \
+  -H "store: default" \
+  -d '{"query":"mutation { subscribeEmailToNewsletter(email: \"test@example.com\") { status } }"}'
+```
+
+> **Important:** `http://localhost/m248/pub/graphql` works for **local** `aio api-mesh:run`. If you later deploy to Adobe's cloud edge (`aio api-mesh:create`), replace `localhost` with a publicly reachable HTTPS URL (staging/production Magento or a tunnel).
+
+---
+
 ## Quick Command Reference
 
 | Task | Command |
@@ -326,7 +484,7 @@ query {
 | Check installed plugins | `aio plugins` |
 | Log in to Adobe | `aio login` |
 | Show active org/project/workspace | `aio where` |
-| Run mesh locally | `rm -rf testMesh && TS_NODE_COMPILER_OPTIONS='{"ignoreDeprecations":"6.0"}' aio api-mesh:run mesh.json` |
+| Run mesh locally | `aio api-mesh:run mesh.json` |
 | Create remote mesh | `aio api-mesh:create mesh.json` |
 | Update remote mesh | `aio api-mesh:update mesh.json` |
 | Check mesh build status | `aio api-mesh:status` |

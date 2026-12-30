@@ -33,6 +33,19 @@
             ]
           }
         }
+      },
+      {
+        "name": "MagentoGraphQL",
+        "handler": {
+          "graphql": {
+            "endpoint": "http://localhost/m248/pub/graphql",
+            "operationHeaders": {
+              "Content-Type": "application/json",
+              "Store": "{context.headers['store']}",
+              "Authorization": "{context.headers['authorization']}"
+            }
+          }
+        }
       }
     ],
     "files": [

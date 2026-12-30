@@ -32,6 +32,8 @@ const SAMPLE_ITEMS = [
   { id: 'APP-103', name: 'Catalog Sync Worker', owner: 'Team Stage', status: 'Draft', updated: '2 days ago' }
 ]
 
+const DEFAULT_MESH_URL = 'http://localhost:5000/graphql'
+
 function resolveActionUrl (actionName) {
   if (!actionConfig || typeof actionConfig !== 'object') {
     return ''
@@ -45,6 +47,11 @@ export default function App () {
   const [loading, setLoading] = useState(false)
   const [response, setResponse] = useState(null)
   const [error, setError] = useState('')
+  const [meshUrl, setMeshUrl] = useState(DEFAULT_MESH_URL)
+  const [newsletterEmail, setNewsletterEmail] = useState('')
+  const [newsletterLoading, setNewsletterLoading] = useState(false)
+  const [newsletterResponse, setNewsletterResponse] = useState(null)
+  const [newsletterError, setNewsletterError] = useState('')
 
   const actionUrl = resolveActionUrl(selectedAction)
 
@@ -79,6 +86,53 @@ export default function App () {
     }
   }
 
+  async function handleNewsletterSubscribe (event) {
+    event.preventDefault()
+    setNewsletterError('')
+    setNewsletterResponse(null)
+
+    const trimmedEmail = newsletterEmail.trim()
+    if (!trimmedEmail) {
+      setNewsletterError('Please enter an email address.')
+      return
+    }
+
+    setNewsletterLoading(true)
+    const startedAt = performance.now()
+    try {
+      const res = await fetch(meshUrl.trim() || DEFAULT_MESH_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          store: 'default'
+        },
+        body: JSON.stringify({
+          query: `
+            mutation Subscribe($email: String!) {
+              subscribeEmailToNewsletter(email: $email) {
+                status
+              }
+            }
+          `,
+          variables: { email: trimmedEmail }
+        })
+      })
+      const data = await res.json()
+      const elapsedMs = Math.round(performance.now() - startedAt)
+      if (!res.ok) {
+        throw new Error(data?.errors?.[0]?.message || data?.error || `HTTP ${res.status}`)
+      }
+      if (Array.isArray(data?.errors) && data.errors.length > 0) {
+        throw new Error(data.errors[0].message || 'GraphQL error returned by API Mesh.')
+      }
+      setNewsletterResponse({ ...data, elapsedMs })
+    } catch (err) {
+      setNewsletterError(err.message || 'Failed to reach API Mesh endpoint.')
+    } finally {
+      setNewsletterLoading(false)
+    }
+  }
+
   return (
     <div className="page">
       <header className="topbar">
@@ -93,6 +147,7 @@ export default function App () {
           <nav className="nav">
             <a href="#overview">Overview</a>
             <a href="#action-demo">Action Demo</a>
+            <a href="#newsletter">Newsletter</a>
             <a href="#features">Features</a>
             <a href="#items">Sample Data</a>
           </nav>
@@ -179,6 +234,66 @@ export default function App () {
               </div>
               <pre>{JSON.stringify(response, null, 2)}</pre>
             </div>
+          )}
+        </section>
+
+        <section id="newsletter" className="card demo-card">
+          <div className="section-head">
+            <div>
+              <h2>Newsletter Signup (via API Mesh)</h2>
+              <p className="muted">
+                Calls Magento&apos;s <code>subscribeEmailToNewsletter</code> mutation through your single API Mesh endpoint.
+              </p>
+            </div>
+            <span className="status-dot online">GraphQL Mesh</span>
+          </div>
+
+          <form className="demo-form" onSubmit={handleNewsletterSubscribe}>
+            <label className="field-label" htmlFor="mesh-url-input">API Mesh Endpoint</label>
+            <input
+              id="mesh-url-input"
+              type="url"
+              className="text-input"
+              value={meshUrl}
+              onChange={(e) => setMeshUrl(e.target.value)}
+              placeholder={DEFAULT_MESH_URL}
+            />
+
+            <label className="field-label" htmlFor="newsletter-email-input">Email Address</label>
+            <div className="input-row">
+              <input
+                id="newsletter-email-input"
+                type="email"
+                className="text-input"
+                value={newsletterEmail}
+                onChange={(e) => setNewsletterEmail(e.target.value)}
+                placeholder="test@example.com"
+                required
+              />
+              <button type="submit" className="btn btn-primary" disabled={newsletterLoading}>
+                {newsletterLoading ? 'Subscribing...' : 'Subscribe'}
+              </button>
+            </div>
+          </form>
+
+          {newsletterError && <div className="alert alert-error">{newsletterError}</div>}
+
+          {newsletterResponse && (
+            <>
+              <div className="alert alert-success">
+                Subscription status:{' '}
+                <strong>
+                  {newsletterResponse?.data?.subscribeEmailToNewsletter?.status || 'UNKNOWN'}
+                </strong>
+              </div>
+              <div className="result-box">
+                <div className="result-meta">
+                  <span>Response ({newsletterResponse.elapsedMs} ms)</span>
+                  <span>subscribeEmailToNewsletter</span>
+                </div>
+                <pre>{JSON.stringify(newsletterResponse, null, 2)}</pre>
+              </div>
+            </>
           )}
         </section>
 
