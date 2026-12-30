@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+
+const fs = require('fs')
+const path = require('path')
+
+const MAX_FILENAME_LENGTH = 24 // API Mesh requires file names < 25 characters
+
+function printUsage () {
+  console.log(`Usage:
+  bin/generate-api-mesh-schema <schema-file.json>
+
+Example:
+  bin/generate-api-mesh-schema countryInfo.json
+  node bin/generate-api-mesh-schema countryInfo.json
+
+What it does:
+  1. Validates that the input file is valid JSON
+  2. Checks API Mesh's filename length rule (< 25 characters)
+  3. Prints a ready-to-paste entry for meshConfig.files in mesh.json
+  4. Prints the matching responseSchema/requestSchema path for operations`)
+}
+
+function main () {
+  const args = process.argv.slice(2)
+
+  if (args.length === 0 || args.includes('-h') || args.includes('--help')) {
+    printUsage()
+    process.exit(args.length === 0 ? 1 : 0)
+  }
+
+  const inputArg = args[0]
+  const resolvedPath = path.resolve(process.cwd(), inputArg)
+  const fileName = path.basename(resolvedPath)
+
+  if (!fs.existsSync(resolvedPath)) {
+    console.error(`Error: File not found: ${resolvedPath}`)
+    process.exit(1)
+  }
+
+  if (!fileName.endsWith('.json')) {
+    console.warn(`Warning: "${fileName}" does not end with .json`)
+  }
+
+  if (fileName.length > MAX_FILENAME_LENGTH) {
+    console.error(
+      `Error: Filename "${fileName}" is ${fileName.length} characters long.\n` +
+      `Adobe API Mesh requires schema filenames to be less than 25 characters (max ${MAX_FILENAME_LENGTH}).\n` +
+      'Please rename the file to a shorter name and try again.'
+    )
+    process.exit(1)
+  }
+
+  let parsed
+  try {
+    const raw = fs.readFileSync(resolvedPath, 'utf8')
+    parsed = JSON.parse(raw)
+  } catch (err) {
+    console.error(`Error: Invalid JSON in "${fileName}": ${err.message}`)
+    process.exit(1)
+  }
+
+  const virtualPath = `./schemas/${fileName}`
+  const minifiedSchema = JSON.stringify(parsed)
+  const fileEntry = {
+    path: virtualPath,
+    content: minifiedSchema
+  }
+
+  if (!parsed.$schema && !parsed.type) {
+    console.warn(
+      'Warning: This JSON does not look like a JSON Schema (missing "$schema" and "type").\n' +
+      'Make sure you converted the API response using https://transform.tools/json-to-json-schema first.\n'
+    )
+  }
+
+  if (parsed.title === 'Generated schema for Root') {
+    console.warn(
+      'Tip: "title" is still "Generated schema for Root". ' +
+      'Consider renaming it to something unique (e.g., "CountryInfo") before pasting.\n'
+    )
+  }
+
+  console.log('--- 1) Paste this object inside meshConfig.files in mesh.json ---\n')
+  console.log(JSON.stringify(fileEntry, null, 2))
+  console.log('\n--- 2) Use this matching path in your source operation ---\n')
+  console.log(`"responseSchema": "${virtualPath}"`)
+  console.log(`(or "requestSchema": "${virtualPath}" for POST/PUT request bodies)\n`)
+  console.log('--- 3) Restart local API Mesh to test ---\n')
+  console.log('aio api-mesh:run mesh.json')
+}
+
+main()

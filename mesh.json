@@ -135,6 +135,38 @@
             ]
           }
         }
+      },
+      {
+        "name": "CountriesAPI",
+        "handler": {
+          "graphql": {
+            "endpoint": "https://countries.trevorblades.com/"
+          }
+        }
+      },
+      {
+        "name": "CountryInfoREST",
+        "handler": {
+          "JsonSchema": {
+            "baseUrl": "https://date.nager.at/api/v3",
+            "operations": [
+              {
+                "type": "Query",
+                "field": "countryInfo",
+                "path": "/CountryInfo/{args.code}",
+                "method": "GET",
+                "argTypeMap": {
+                  "code": {
+                    "type": "string",
+                    "nullable": false
+                  }
+                },
+                "responseSchema": "./schemas/countryInfo.json",
+                "responseTypeName": "CountryInfo"
+              }
+            ]
+          }
+        }
       }
     ],
     "files": [
@@ -173,6 +205,10 @@
       {
         "path": "./schemas/placeholderTodos.json",
         "content": "{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"title\":\"PlaceholderTodoList\",\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"userId\":{\"type\":\"integer\"},\"id\":{\"type\":\"integer\"},\"title\":{\"type\":\"string\"},\"completed\":{\"type\":\"boolean\"}}}}"
+      },
+      {
+        "path": "./schemas/countryInfo.json",
+        "content": "{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"title\":\"CountryInfo\",\"type\":\"object\",\"properties\":{\"commonName\":{\"type\":\"string\"},\"nativeName\":{\"type\":\"string\"},\"officialName\":{\"type\":\"string\"},\"countryCode\":{\"type\":\"string\"},\"region\":{\"type\":\"string\"},\"borders\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"commonName\":{\"type\":\"string\"},\"nativeName\":{\"type\":\"string\"},\"officialName\":{\"type\":\"string\"},\"countryCode\":{\"type\":\"string\"},\"region\":{\"type\":\"string\"}}}}}}"
       }
     ]
   }
