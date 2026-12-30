@@ -38,7 +38,7 @@
         "name": "MagentoGraphQL",
         "handler": {
           "graphql": {
-            "endpoint": "http://localhost/m248/pub/graphql",
+            "endpoint": "https://magedemo.logicrayslabs.com/graphql",
             "operationHeaders": {
               "Content-Type": "application/json",
               "Store": "{context.headers['store']}",
