@@ -1,8 +1,9 @@
 # Hello World — Adobe App Builder Starter
 
 A clean, beginner-friendly **Adobe App Builder** project containing:
-- **Frontend webpage (`web-src/`):** A React 18 single-page app with a starter layout, dummy dashboard cards/table, and an interactive **Live Runtime Action Demo**.
-- **Backend serverless action (`actions/hello/index.js`):** An Adobe I/O Runtime Node.js web action that accepts `name` and returns a JSON greeting.
+- **Frontend webpage (`web-src/`):** A React 18 single-page app with a starter layout, dummy dashboard cards/table, an interactive **Live Runtime Action Demo** (`hello` & `goodbye`), and a **Newsletter Signup (via API Mesh)** card.
+- **Backend serverless actions (`actions/`):** Adobe I/O Runtime Node.js web actions (`actions/hello/index.js` and `actions/goodbye/index.js`) that accept `name` and return a JSON greeting.
+- **Adobe API Mesh (`mesh.json`):** A single local GraphQL endpoint (`http://localhost:5000/graphql`) stitching 5 sources together — your App Builder Runtime actions, local Magento 2.4.8 GraphQL, JSONPlaceholder REST, Countries GraphQL, and Country Info REST. See the full handbook in [API_MESH_GUIDE.md](API_MESH_GUIDE.md).
 
 ---
 
@@ -26,18 +27,24 @@ To access the Adobe App Builder trial using a personal Adobe account:
 helloworld/
 ├── actions/
 │   ├── hello/index.js       # Sample Adobe I/O Runtime web action (`helloworld/hello`)
+│   ├── goodbye/index.js     # Sample Adobe I/O Runtime web action (`helloworld/goodbye`)
 │   └── utils.js             # Shared action helper utilities (errorResponse, stringParameters, etc.)
+├── bin/
+│   └── generate-api-mesh-schema # Executable helper to build meshConfig.files entries from JSON Schema
 ├── web-src/
 │   ├── index.html           # HTML entry point
 │   └── src/
 │       ├── index.js         # React root mount
-│       ├── App.js           # Webpage layout, dummy content & live action caller
+│       ├── App.js           # Webpage layout, live action caller & API Mesh newsletter form
 │       ├── styles.css       # Page design & responsive layout styles
 │       └── config.json      # Auto-generated action URLs (written by `aio app build`/`run`)
 ├── test/
 │   ├── hello.test.js        # Unit tests for the `hello` action
+│   ├── goodbye.test.js      # Unit tests for the `goodbye` action
 │   └── utils.test.js        # Unit tests for `actions/utils.js`
-├── app.config.yaml          # App Builder manifest (declares `actions`, `web`, and `hello` action)
+├── app.config.yaml          # App Builder manifest (declares `actions`, `web`, `hello` & `goodbye`)
+├── mesh.json                # Adobe API Mesh configuration (5 stitched GraphQL/REST sources)
+├── API_MESH_GUIDE.md        # Step-by-step API Mesh install, setup, usage & troubleshooting guide
 ├── package.json             # Dependencies and npm scripts (`dev`, `build`, `deploy`, `test`, `lint`)
 ├── jest.config.js           # Jest unit test configuration
 ├── eslint.config.js         # ESLint configuration
@@ -88,7 +95,7 @@ aio app run
 
 ### Step 3: Run Tests & Linter
 ```bash
-npm test      # Runs Jest unit tests (`test/hello.test.js` and `test/utils.test.js`)
+npm test      # Runs Jest unit tests (`hello`, `goodbye`, and `utils`)
 npm run lint  # Runs ESLint on `actions/`, `web-src/src/`, and `test/`
 ```
 
@@ -153,3 +160,45 @@ After running `aio app deploy`, you can inspect your deployed application and lo
    aio rt activation list                # List recent serverless action invocations
    aio rt activation get <activationId>  # Inspect full result & logs for one invocation
    ```
+
+---
+
+## Adobe API Mesh Support
+
+This project includes a complete **Adobe API Mesh** setup in [mesh.json](mesh.json), exposing **5 sources** through a single local GraphQL endpoint (`http://localhost:5000/graphql`):
+
+| Source | Handler | Backend |
+| --- | --- | --- |
+| `HelloWorldActions` | `JsonSchema` | `helloworld/hello` & `helloworld/goodbye` Runtime actions |
+| `MagentoGraphQL` | `graphql` | Local Magento 2.4.8 (`http://localhost/m248/pub/graphql`) |
+| `JsonPlaceholder` | `JsonSchema` | `https://jsonplaceholder.typicode.com` |
+| `CountriesAPI` | `graphql` | `https://countries.trevorblades.com/` |
+| `CountryInfoREST` | `JsonSchema` | `https://date.nager.at/api/v3/CountryInfo/{code}` |
+
+### Quick Start (Local API Mesh)
+
+1. Install the plugin (one-time):
+   ```bash
+   aio plugins:install @adobe/aio-cli-plugin-api-mesh
+   ```
+2. Start the local API Mesh server:
+   ```bash
+   aio api-mesh:run mesh.json
+   ```
+   *(TypeScript is pinned to `5.x` via `overrides` in `package.json`, and `graphql-import-node` is installed in `devDependencies`, so no extra env vars are needed.)*
+3. Open **`http://localhost:5000/graphql`** in your browser to run queries/mutations across all 5 sources (including Magento's `subscribeEmailToNewsletter`, which is also wired to the **Newsletter Signup** card in `web-src/src/App.js`).
+
+### Schema Helper Script
+
+To add a new plain REST/JSON API schema yourself (after converting a sample response via [`transform.tools/json-to-json-schema`](https://transform.tools/json-to-json-schema)):
+
+```bash
+bin/generate-api-mesh-schema mySchema.json
+```
+
+It validates your JSON, checks API Mesh's `< 25` character filename rule, and prints the ready-to-paste `meshConfig.files` block.
+
+### Full Guide & Remote Deploy Note
+
+- Read **[API_MESH_GUIDE.md](API_MESH_GUIDE.md)** for the complete 11-section handbook (overview, install, `mesh.json` structure, Magento & REST examples, troubleshooting, and official Adobe doc links).
+- **Note on Trial Orgs:** Local testing (`aio api-mesh:run mesh.json`) works fully. Remote edge deployment (`aio api-mesh:create mesh.json`) currently returns `403 Forbidden` on personal trial org `developer.a147-gmail.com` until Adobe enables hosted API Mesh provisioning for the org — see the troubleshooting section in [API_MESH_GUIDE.md](API_MESH_GUIDE.md).
