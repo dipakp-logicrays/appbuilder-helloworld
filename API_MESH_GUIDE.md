@@ -477,6 +477,144 @@ curl -X POST http://localhost:5000/graphql \
 
 ---
 
+## JSONPlaceholder REST API Integration
+
+[mesh.json](mesh.json) also connects the public test REST API [`https://jsonplaceholder.typicode.com`](https://jsonplaceholder.typicode.com/) as the `JsonPlaceholder` source using the `JsonSchema` handler (no credentials required).
+
+Exposed GraphQL operations at `http://localhost:5000/graphql`:
+
+| Operation | Type | Underlying REST Call |
+| --- | --- | --- |
+| `posts` | Query | `GET /posts` |
+| `post(id: Int!)` | Query | `GET /posts/{id}` |
+| `commentsByPost(postId: Int!)` | Query | `GET /comments?postId={postId}` |
+| `users` | Query | `GET /users` |
+| `user(id: Int!)` | Query | `GET /users/{id}` |
+| `todos` | Query | `GET /todos` |
+| `createPost(input: CreatePlaceholderPostInput)` | Mutation | `POST /posts` |
+
+### Query Example (Single Request Across JSONPlaceholder + HelloWorld + Magento)
+
+```graphql
+query {
+  hello(input: { name: "Dipak" }) {
+    message
+  }
+  storeConfig {
+    store_name
+  }
+  post(id: 1) {
+    id
+    title
+    body
+  }
+  user(id: 1) {
+    id
+    name
+    email
+    company {
+      name
+    }
+  }
+  commentsByPost(postId: 1) {
+    id
+    name
+    email
+  }
+}
+```
+
+### List Queries Example (`posts`, `users`, `todos`)
+
+```graphql
+query {
+  posts {
+    id
+    title
+  }
+  users {
+    id
+    name
+    email
+  }
+  todos {
+    id
+    title
+    completed
+  }
+}
+```
+
+### `curl` Example (JSONPlaceholder Query + Mutation)
+
+```bash
+curl -X POST http://localhost:5000/graphql \
+  -H "Content-Type: application/json" \
+  -d '{"query":"query { post(id: 1) { id title } user(id: 1) { id name company { name } } }"}'
+
+curl -X POST http://localhost:5000/graphql \
+  -H "Content-Type: application/json" \
+  -d '{"query":"mutation { createPost(input: { title: \"Hello Mesh\", body: \"Test body\", userId: 1 }) { id title body userId } }"}'
+```
+
+### Mutation Example (`createPost`)
+
+```graphql
+mutation {
+  createPost(input: {
+    title: "Hello from API Mesh"
+    body: "Testing JSONPlaceholder POST through GraphQL"
+    userId: 1
+  }) {
+    id
+    title
+    body
+    userId
+  }
+}
+```
+
+*(Note: JSONPlaceholder fakes writes — `createPost` returns `id: 101` without permanently storing the post.)*
+
+---
+
+## How to Build `mesh.json` & Schemas Manually
+
+Which handler you use depends on the type of API you are connecting:
+
+| API Type | Handler | Do you need to write a schema? |
+| --- | --- | --- |
+| **GraphQL API** (e.g., Magento `/graphql`, Countries API) | `graphql` | **No** — API Mesh introspects the entire schema automatically |
+| **REST API with OpenAPI / Swagger** (`.json` / `.yaml`) | `openapi` | **No** — point `source` at the OpenAPI spec URL/file |
+| **Plain REST / JSON API** (no OpenAPI spec, e.g., Runtime actions or JSONPlaceholder) | `JsonSchema` | **Yes** — describe request/response fields using JSON Schema (or a sample JSON file) |
+
+### Steps to write a `JsonSchema` source yourself
+
+1. **Call the REST endpoint first** with `curl` or Postman to see its exact JSON response:
+   ```bash
+   curl -s https://jsonplaceholder.typicode.com/posts/1
+   ```
+2. **Convert the JSON response into a JSON Schema** (draft-07):
+   - Use any online converter (e.g., `transform.tools/json-to-json-schema`, `jsonschema.net`), **or** map types by hand:
+     - `"text"` → `{ "type": "string" }`
+     - `123` → `{ "type": "integer" }` (or `"number"` for decimals)
+     - `true` → `{ "type": "boolean" }`
+     - `{ ... }` → `{ "type": "object", "properties": { ... } }`
+     - `[ ... ]` → `{ "type": "array", "items": { ... } }`
+3. **Or use `responseSample` / `requestSample` for quick prototyping:** GraphQL Mesh can infer schemas from a sample JSON response file (though explicit `responseSchema` / `requestSchema` gives cleaner, safer control for arrays and required fields).
+4. **Embed the schema in `meshConfig.files`** as a single-line escaped JSON string (keep every filename **under 25 characters** — API Mesh rejects longer names like `createPlaceholderPostInput.json`).
+   Quick helper to convert a local schema file into an escaped string:
+   ```bash
+   node -e "console.log(JSON.stringify(JSON.stringify(JSON.parse(require('fs').readFileSync('mySchema.json','utf8')))))"
+   ```
+5. **Map the REST route in `operations`:**
+   - Path params & query params use `{args.paramName}` (e.g., `/posts/{args.id}` or `/comments?postId={args.postId}`).
+   - Use `argTypeMap` to set exact types like `integer` or `nullable: false`.
+   - Use `requestTypeName` / `responseTypeName` with unique prefixes so types never collide with other sources (like Magento).
+6. **Verify with `aio api-mesh:run mesh.json`** and inspect the auto-generated GraphQL docs in the **Documentation Explorer** (book icon on the left side of Yoga GraphiQL at `http://localhost:5000/graphql`).
+
+---
+
 ## Quick Command Reference
 
 | Task | Command |
