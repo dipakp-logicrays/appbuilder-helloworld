@@ -3,7 +3,7 @@ import React from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Provider, defaultTheme } from '@adobe/react-spectrum'
-import ActionDemo from '../web-src/src/components/ActionDemo'
+import ActionDemo from '../web-src/src/components/actions/ActionDemo'
 
 jest.mock('../web-src/src/config.json', () => ({}), { virtual: true })
 
@@ -61,6 +61,7 @@ describe('ActionDemo', () => {
 
     const callingButton = screen.getByRole('button', { name: 'Calling...' })
     expect(callingButton).toBeDisabled()
+    expect(screen.getByRole('status', { name: 'Calling Runtime action' })).toHaveAttribute('aria-busy', 'true')
 
     resolveFetch({
       ok: true,

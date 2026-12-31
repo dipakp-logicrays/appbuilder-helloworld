@@ -1,12 +1,12 @@
 /** @jest-environment jsdom */
 import React from 'react'
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { Provider, defaultTheme } from '@adobe/react-spectrum'
-import Header from '../web-src/src/components/Header'
-import Footer from '../web-src/src/components/Footer'
-import Layout from '../web-src/src/components/Layout'
+import Header from '../web-src/src/components/layout/Header'
+import Footer from '../web-src/src/components/layout/Footer'
+import Layout from '../web-src/src/components/layout/Layout'
 
 function renderWithRouter (ui, { initialEntries = ['/'] } = {}) {
   return render(
@@ -80,6 +80,25 @@ describe('Shared Header, Footer, and Layout', () => {
     expect(within(footer).getByRole('link', { name: 'React Spectrum' })).toBeInTheDocument()
     expect(footer.querySelector('#newsletter')).toBeInTheDocument()
     expect(within(footer).getByRole('heading', { name: 'Subscribe to our Newsletter' })).toBeInTheDocument()
+  })
+
+  it('toggles app-header-scrolled class when window scrolls past threshold', () => {
+    Object.defineProperty(window, 'scrollY', { value: 0, writable: true, configurable: true })
+    renderWithRouter(<Header />)
+    const header = screen.getByRole('banner')
+    expect(header.className).not.toContain('app-header-scrolled')
+
+    act(() => {
+      window.scrollY = 120
+      window.dispatchEvent(new Event('scroll'))
+    })
+    expect(header.className).toContain('app-header-scrolled')
+
+    act(() => {
+      window.scrollY = 0
+      window.dispatchEvent(new Event('scroll'))
+    })
+    expect(header.className).not.toContain('app-header-scrolled')
   })
 
   it('renders Layout wrapping Provider, Header, main children, and Footer', () => {

@@ -1,9 +1,20 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { Flex, Text, View } from '@adobe/react-spectrum'
 import { Link as RouterLink, useLocation } from 'react-router-dom'
+import BrandLogo from '../common/BrandLogo'
 
 export default function Header () {
   const { pathname } = useLocation()
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    function handleScroll () {
+      setScrolled(window.scrollY > 16)
+    }
+    handleScroll()
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
 
   function handleNewsletterScroll () {
     document.getElementById('newsletter')?.scrollIntoView({ behavior: 'smooth' })
@@ -17,22 +28,13 @@ export default function Header () {
       elementType="header"
       paddingX="size-300"
       paddingY="size-175"
-      UNSAFE_className="app-header"
+      UNSAFE_className={`app-header${scrolled ? ' app-header-scrolled' : ''}`}
     >
       <View maxWidth="1120px" marginX="auto">
         <Flex justifyContent="space-between" alignItems="center" wrap gap="size-200">
           <RouterLink to="/" className="brand-home-link">
             <Flex alignItems="center" gap="size-150">
-              <View
-                width="size-450"
-                height="size-450"
-                borderRadius="medium"
-                UNSAFE_className="brand-badge"
-              >
-                <Flex width="100%" height="100%" alignItems="center" justifyContent="center">
-                  <Text UNSAFE_className="brand-badge-letter">A</Text>
-                </Flex>
-              </View>
+              <BrandLogo size="size-450" />
               <View>
                 <Text UNSAFE_className="brand-title">HelloWorld App</Text>
                 <Text UNSAFE_className="brand-sub">Adobe App Builder · React Spectrum</Text>

@@ -17,7 +17,8 @@ import {
   minmax,
   repeat
 } from '@adobe/react-spectrum'
-import ActionDemo from '../components/ActionDemo'
+import ActionDemo from '../components/actions/ActionDemo'
+import HeroBanner from '../components/common/HeroBanner'
 
 const SAMPLE_METRICS = [
   { label: 'Active Actions', value: '2', note: 'hello & goodbye', color: '#1473e6' },
@@ -66,45 +67,40 @@ export default function HomePage ({ actionConfig }) {
 
   return (
     <Flex direction="column" gap="size-400">
-      <View
+      <HeroBanner
         id="overview"
-        elementType="section"
-        borderRadius="large"
-        padding="size-600"
-        UNSAFE_className="hero-banner"
-      >
-        <Flex direction="column" gap="size-250" maxWidth="740px">
-          <span className="hero-eyebrow">
-            <span className="hero-eyebrow-dot" aria-hidden="true" />
-            Starter Template · Stage Workspace
-          </span>
-          <Heading level={1} margin={0} UNSAFE_className="hero-title">
+        eyebrow="Starter Template · Stage Workspace"
+        title={(
+          <>
             Build fast serverless apps on{' '}
             <span className="hero-gradient-text">Adobe App Builder</span>
-          </Heading>
-          <Text UNSAFE_className="hero-copy">
+          </>
+        )}
+        description={(
+          <>
             React Spectrum frontend in <code>web-src/</code> connected to Adobe I/O Runtime
             actions (<code>hello</code> &amp; <code>goodbye</code>) and Magento Open Source via
             Adobe API Mesh.
-          </Text>
-          <Flex gap="size-150" wrap marginTop="size-50">
-            <Button variant="accent" onPress={() => navigate('/products')}>
-              Browse Products
-            </Button>
-            <Button variant="overBackground" onPress={() => scrollToSection('action-demo')}>
-              Test Live Action
-            </Button>
-            <Button variant="overBackground" onPress={() => scrollToSection('newsletter')}>
-              Subscribe to Newsletter
-            </Button>
-          </Flex>
-          <Flex gap="size-100" wrap marginTop="size-100">
-            {HERO_CHIPS.map((chip) => (
-              <span key={chip} className="hero-chip">{chip}</span>
-            ))}
-          </Flex>
+          </>
+        )}
+      >
+        <Flex gap="size-150" wrap marginTop="size-50">
+          <Button variant="accent" onPress={() => navigate('/products')}>
+            Browse Products
+          </Button>
+          <Button variant="overBackground" onPress={() => scrollToSection('action-demo')}>
+            Test Live Action
+          </Button>
+          <Button variant="overBackground" onPress={() => scrollToSection('newsletter')}>
+            Subscribe to Newsletter
+          </Button>
         </Flex>
-      </View>
+        <Flex gap="size-100" wrap marginTop="size-100">
+          {HERO_CHIPS.map((chip) => (
+            <span key={chip} className="hero-chip">{chip}</span>
+          ))}
+        </Flex>
+      </HeroBanner>
 
       <View elementType="section" aria-label="Project Summary">
         <Grid

@@ -3,7 +3,7 @@ import React from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Provider, defaultTheme } from '@adobe/react-spectrum'
-import FooterNewsletter from '../web-src/src/components/FooterNewsletter'
+import FooterNewsletter from '../web-src/src/components/newsletter/FooterNewsletter'
 import { subscribeToNewsletter } from '../web-src/src/api/newsletter'
 
 jest.mock('../web-src/src/api/newsletter', () => {
@@ -73,6 +73,7 @@ describe('FooterNewsletter', () => {
 
     expect(emailInput).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Subscribing...' })).toBeDisabled()
+    expect(screen.getByRole('status', { name: 'Submitting newsletter subscription' })).toHaveAttribute('aria-busy', 'true')
 
     resolveSub({
       status: 'SUBSCRIBED',

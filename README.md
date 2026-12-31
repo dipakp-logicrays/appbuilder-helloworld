@@ -41,15 +41,27 @@ helloworld/
 │       ├── api/
 │       │   ├── meshClient.js # Shared API Mesh GraphQL client (env URL, store header, errors)
 │       │   ├── newsletter.js # API Mesh mutation client for subscribeEmailToNewsletter
-│       │   └── products.js   # Magento products GraphQL query, sort & safe HTML text helpers
+│       │   └── products.js   # Magento products GraphQL query & sort helper
+│       ├── utils/
+│       │   └── formatters.js # Pure-JS XSS-safe HTML/entity stripping & currency formatting
 │       ├── components/
-│       │   ├── Header.js           # Shared multi-page top header (Home, Products, Newsletter)
-│       │   ├── Footer.js           # Shared footer wrapping FooterNewsletter
-│       │   ├── Layout.js           # Shared Spectrum Provider + Header + main + Footer shell
-│       │   ├── ActionDemo.js       # React Spectrum Runtime action demo (hello & goodbye)
-│       │   ├── FooterNewsletter.js # React Spectrum footer newsletter signup form
-│       │   ├── ProductCard.js      # Responsive product card with fallback image & badges
-│       │   └── ProductDetailModal.js # React Spectrum Dialog modal for product details
+│       │   ├── common/             # Cross-page reusable UI primitives
+│       │   │   ├── BrandLogo.js    # Gradient Adobe emblem mark
+│       │   │   ├── HeroBanner.js   # Reusable Spectrum gradient hero section
+│       │   │   ├── PaginationBar.js # Reusable Prev/Next pagination bar
+│       │   │   ├── ProductMedia.js # Lazy image with error fallback placeholder
+│       │   │   └── StockBadge.js   # Stock status Badge mapper
+│       │   ├── layout/             # Shared site shell
+│       │   │   ├── Header.js       # Multi-page top header (Home, Products, Newsletter)
+│       │   │   ├── Footer.js       # Shared footer wrapping FooterNewsletter
+│       │   │   └── Layout.js       # Spectrum Provider + Header + main + Footer
+│       │   ├── actions/
+│       │   │   └── ActionDemo.js   # React Spectrum Runtime action demo (hello & goodbye)
+│       │   ├── newsletter/
+│       │   │   └── FooterNewsletter.js # React Spectrum footer newsletter signup form
+│       │   └── products/
+│       │       ├── ProductCard.js      # Responsive product card
+│       │       └── ProductDetailModal.js # React Spectrum Dialog modal for product details
 │       ├── pages/
 │       │   ├── HomePage.js         # Home route (`#/`)
 │       │   └── ProductsPage.js     # Product search/sort/pagination page (`#/products`)

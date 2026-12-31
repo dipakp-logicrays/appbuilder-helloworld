@@ -1,6 +1,7 @@
 import React from 'react'
 import { Divider, Flex, Heading, Text, View } from '@adobe/react-spectrum'
-import FooterNewsletter from './FooterNewsletter'
+import BrandLogo from '../common/BrandLogo'
+import FooterNewsletter from '../newsletter/FooterNewsletter'
 
 export default function Footer ({ meshUrl, store }) {
   return (
@@ -21,16 +22,7 @@ export default function Footer ({ meshUrl, store }) {
           >
             <Flex direction="column" gap="size-175" maxWidth="380px">
               <Flex alignItems="center" gap="size-125">
-                <View
-                  width="size-400"
-                  height="size-400"
-                  borderRadius="medium"
-                  UNSAFE_className="brand-badge"
-                >
-                  <Flex width="100%" height="100%" alignItems="center" justifyContent="center">
-                    <Text UNSAFE_className="brand-badge-letter">A</Text>
-                  </Flex>
-                </View>
+                <BrandLogo size="size-400" />
                 <Heading level={3} margin={0} UNSAFE_className="section-heading">
                   HelloWorld · Adobe App Builder
                 </Heading>

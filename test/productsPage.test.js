@@ -5,13 +5,14 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { Provider, defaultTheme } from '@adobe/react-spectrum'
 import ProductsPage from '../web-src/src/pages/ProductsPage'
-import { searchProducts } from '../web-src/src/api/products'
+import { getProductDetail, searchProducts } from '../web-src/src/api/products'
 
 jest.mock('../web-src/src/api/products', () => {
   const actual = jest.requireActual('../web-src/src/api/products')
   return {
     ...actual,
-    searchProducts: jest.fn()
+    searchProducts: jest.fn(),
+    getProductDetail: jest.fn()
   }
 })
 
@@ -53,6 +54,8 @@ function renderProductsPage ({ initialEntries = ['/products'], ...props } = {}) 
 describe('ProductsPage', () => {
   beforeEach(() => {
     searchProducts.mockReset()
+    getProductDetail.mockReset()
+    getProductDetail.mockResolvedValue(null)
     window.scrollTo = jest.fn()
   })
 
@@ -66,18 +69,18 @@ describe('ProductsPage', () => {
     renderProductsPage()
 
     expect(await screen.findByRole('heading', { name: 'Troy Yoga Short' })).toBeInTheDocument()
-    expect(screen.getByText('180 products available')).toBeInTheDocument()
+    expect(screen.getByText('Showing 1–12 of 180 products')).toBeInTheDocument()
     expect(screen.getAllByText('Page 1 of 15').length).toBeGreaterThanOrEqual(1)
   })
 
-  it('shows ProgressCircle loading state while products are being fetched', async () => {
+  it('shows skeleton loaders while products are being fetched', async () => {
     let resolveFetch
     searchProducts.mockReturnValue(new Promise((resolve) => {
       resolveFetch = resolve
     }))
 
     renderProductsPage()
-    expect(screen.getByRole('progressbar', { name: 'Loading products' })).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: 'Loading products' })).toHaveAttribute('aria-busy', 'true')
 
     resolveFetch({
       items: SAMPLE_PRODUCTS,
@@ -189,6 +192,50 @@ describe('ProductsPage', () => {
       expect(screen.getByTestId('location-search')).toHaveTextContent('?page=2')
       expect(searchProducts).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 }))
     })
+
+    await user.click(screen.getByRole('button', { name: 'Go to page 3' }))
+    await waitFor(() => {
+      expect(screen.getByTestId('location-search')).toHaveTextContent('?page=3')
+      expect(searchProducts).toHaveBeenLastCalledWith(expect.objectContaining({ page: 3 }))
+    })
+  })
+
+  it('changes page size from storeConfig dropdown and switches between Grid and List layouts', async () => {
+    const user = userEvent.setup()
+    searchProducts.mockResolvedValue({
+      items: SAMPLE_PRODUCTS,
+      totalCount: 50,
+      catalogConfig: {
+        gridPerPage: 12,
+        gridPerPageOptions: [12, 24, 36],
+        listPerPage: 10,
+        listPerPageOptions: [5, 10, 15, 20, 25],
+        listMode: 'grid-list',
+        defaultView: 'grid',
+        allowViewSwitch: true
+      },
+      pageInfo: { currentPage: 1, pageSize: 12, totalPages: 5 }
+    })
+
+    renderProductsPage({ initialEntries: ['/products?page=2'] })
+    await screen.findByRole('heading', { name: 'Troy Yoga Short' })
+
+    // Change page size in Grid mode
+    await user.click(screen.getByRole('button', { name: /Show/i }))
+    await user.click(await screen.findByRole('option', { name: '24' }))
+    await waitFor(() => {
+      expect(screen.getByTestId('location-search')).toHaveTextContent('?pageSize=24')
+      expect(searchProducts).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1, pageSize: 24 }))
+    })
+
+    // Switch to List view (24 is not in listPerPageOptions, so falls back to list default 10)
+    await user.click(screen.getByRole('button', { name: 'List view' }))
+    await waitFor(() => {
+      expect(screen.getByTestId('location-search')).toHaveTextContent('?view=list')
+      expect(searchProducts).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1, pageSize: 10 }))
+    })
+    expect(screen.getByRole('button', { name: 'List view' })).toHaveAttribute('aria-pressed', 'true')
+    expect(document.querySelector('.products-list')).toBeInTheDocument()
   })
 
   it('shows empty state message when search returns zero products', async () => {
@@ -201,7 +248,7 @@ describe('ProductsPage', () => {
     renderProductsPage({ initialEntries: ['/products?q=DoesNotExist'] })
 
     expect(await screen.findByRole('heading', { name: 'No products found' })).toBeInTheDocument()
-    expect(screen.getByText(/Try a different search term/)).toBeInTheDocument()
+    expect(screen.getByText(/Try adjusting your search term/)).toBeInTheDocument()
   })
 
   it('shows error InlineAlert with Retry button when searchProducts fails and refetches on Retry', async () => {
@@ -219,6 +266,47 @@ describe('ProductsPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Retry' }))
     expect(await screen.findByRole('heading', { name: 'Troy Yoga Short' })).toBeInTheDocument()
+  })
+
+  it('opens the Filter drawer via Filter button, filters products, updates URL query params, and removes labeled chips', async () => {
+    const user = userEvent.setup()
+    searchProducts.mockResolvedValue({
+      items: SAMPLE_PRODUCTS,
+      totalCount: 22,
+      aggregations: [
+        {
+          attribute_code: 'color',
+          label: 'Color',
+          count: 1,
+          options: [{ label: 'Blue', value: '50', count: 22 }]
+        }
+      ],
+      pageInfo: { currentPage: 1, pageSize: 12, totalPages: 2 }
+    })
+
+    renderProductsPage()
+    await screen.findByRole('heading', { name: 'Troy Yoga Short' })
+
+    const filterBtn = screen.getByRole('button', { name: /Filter/i })
+    expect(filterBtn).toHaveAttribute('aria-expanded', 'false')
+    await user.click(filterBtn)
+    expect(filterBtn).toHaveAttribute('aria-expanded', 'true')
+
+    await user.click(screen.getByRole('button', { name: 'Blue' }))
+    await waitFor(() => {
+      expect(screen.getByTestId('location-search')).toHaveTextContent('?f_color=50')
+      expect(searchProducts).toHaveBeenLastCalledWith(
+        expect.objectContaining({ page: 1, filters: { color: ['50'] } })
+      )
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Remove filter Color: Blue' }))
+    await waitFor(() => {
+      expect(screen.getByTestId('location-search')).toHaveTextContent('')
+      expect(searchProducts).toHaveBeenLastCalledWith(
+        expect.objectContaining({ page: 1, filters: {} })
+      )
+    })
   })
 
   it('opens and closes ProductDetailModal when clicking View Details on a product card', async () => {
