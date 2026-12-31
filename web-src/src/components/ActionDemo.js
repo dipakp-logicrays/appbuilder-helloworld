@@ -79,32 +79,31 @@ export default function ActionDemo ({ actionConfig = defaultActionConfig }) {
     <View
       id="action-demo"
       elementType="section"
-      backgroundColor="gray-50"
-      borderWidth="thin"
-      borderColor="gray-300"
-      borderRadius="medium"
-      padding="size-300"
+      padding="size-350"
+      UNSAFE_className="surface-card"
     >
-      <Flex direction="column" gap="size-200">
+      <Flex direction="column" gap="size-250">
         <Flex justifyContent="space-between" alignItems="start" wrap gap="size-150">
-          <View>
-            <Heading level={2} margin={0}>Live Runtime Action Demo</Heading>
+          <Flex direction="column" gap="size-50">
+            <Heading level={2} margin={0} UNSAFE_className="section-heading">
+              Live Runtime Action Demo
+            </Heading>
             <Text UNSAFE_className="muted-copy">
               Calls your <code>helloworld/{selectedAction}</code> Adobe I/O Runtime web action and renders the JSON output.
             </Text>
-          </View>
+          </Flex>
           <StatusLight variant={actionUrl ? 'positive' : 'notice'}>
             {actionUrl ? 'Action Configured' : 'Local Preview'}
           </StatusLight>
         </Flex>
 
         <Form validationBehavior="aria" onSubmit={handleInvoke}>
-          <Flex alignItems="end" wrap gap="size-150">
+          <div className="action-demo-form-row">
             <Picker
               label="Runtime Action"
               selectedKey={selectedAction}
               onSelectionChange={handleActionChange}
-              width="size-2400"
+              width="100%"
               isDisabled={loading}
             >
               <Item key="hello">helloworld/hello</Item>
@@ -115,16 +114,19 @@ export default function ActionDemo ({ actionConfig = defaultActionConfig }) {
               label="Your Name"
               value={name}
               onChange={setName}
-              description="Passed to the selected Runtime action"
-              flex
-              minWidth="size-2400"
+              width="100%"
               isDisabled={loading}
             />
 
-            <Button type="submit" variant="accent" isDisabled={loading}>
+            <Button
+              type="submit"
+              variant="accent"
+              isDisabled={loading}
+              UNSAFE_className="field-aligned-btn"
+            >
               {loading ? 'Calling...' : 'Invoke Action'}
             </Button>
-          </Flex>
+          </div>
         </Form>
 
         {error && (
@@ -135,18 +137,20 @@ export default function ActionDemo ({ actionConfig = defaultActionConfig }) {
         )}
 
         {response && (
-          <View
-            backgroundColor="gray-900"
-            borderRadius="medium"
-            overflow="hidden"
-            UNSAFE_className="code-result-box"
-          >
+          <View overflow="hidden" UNSAFE_className="code-result-box">
             <Flex
               justifyContent="space-between"
               alignItems="center"
               UNSAFE_className="code-result-meta"
             >
-              <Text>Response ({response.elapsedMs} ms)</Text>
+              <Flex alignItems="center" gap="size-150">
+                <span className="terminal-dots" aria-hidden="true">
+                  <span className="terminal-dot red" />
+                  <span className="terminal-dot yellow" />
+                  <span className="terminal-dot green" />
+                </span>
+                <Text>Response ({response.elapsedMs} ms)</Text>
+              </Flex>
               <Text>{response.runtime}</Text>
             </Flex>
             <pre className="code-result-pre">{JSON.stringify(response, null, 2)}</pre>

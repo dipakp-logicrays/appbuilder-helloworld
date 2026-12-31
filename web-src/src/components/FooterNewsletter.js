@@ -69,38 +69,43 @@ export default function FooterNewsletter ({ meshUrl, store }) {
   }
 
   return (
-    <View id="newsletter" width="100%" maxWidth="480px">
-      <Flex direction="column" gap="size-150">
-        <View>
-          <Heading level={3} margin={0}>Subscribe to our Newsletter</Heading>
+    <View
+      id="newsletter"
+      width="100%"
+      maxWidth="500px"
+      UNSAFE_className="footer-newsletter-card"
+    >
+      <Flex direction="column" gap="size-175">
+        <Flex direction="column" gap="size-50">
+          <Heading level={3} margin={0} UNSAFE_className="section-heading">
+            Subscribe to our Newsletter
+          </Heading>
           <Text UNSAFE_className="muted-copy">
-            Get product updates and news directly from Magento via Adobe API Mesh.
+            Get product updates and news directly from Magento Open Source via Adobe API Mesh.
           </Text>
-        </View>
+        </Flex>
 
         <Form validationBehavior="aria" onSubmit={handleSubmit}>
-          <Flex direction="row" alignItems="start" wrap gap="size-100">
+          <div className="newsletter-form-row">
             <TextField
               label="Email Address"
               type="email"
               value={email}
               onChange={handleEmailChange}
-              description="Example: you@example.com"
+              width="100%"
               isDisabled={loading}
               isInvalid={Boolean(validationError)}
               errorMessage={validationError || undefined}
-              flex
-              minWidth="size-2400"
             />
             <Button
               type="submit"
               variant="accent"
               isDisabled={loading}
-              marginTop="size-300"
+              UNSAFE_className="field-aligned-btn"
             >
               {loading ? 'Subscribing...' : 'Subscribe'}
             </Button>
-          </Flex>
+          </div>
         </Form>
 
         {feedback && (

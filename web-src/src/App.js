@@ -24,10 +24,17 @@ import ActionDemo from './components/ActionDemo'
 import FooterNewsletter from './components/FooterNewsletter'
 
 const SAMPLE_METRICS = [
-  { label: 'Active Actions', value: '2', note: 'hello & goodbye' },
-  { label: 'Environment', value: 'Stage', note: 'Adobe I/O Runtime' },
-  { label: 'Frontend Stack', value: 'React Spectrum', note: 'React 18 · App Builder CDN' },
-  { label: 'API Mesh Sources', value: '5', note: 'Magento, Runtime & REST' }
+  { label: 'Active Actions', value: '2', note: 'hello & goodbye', color: '#1473e6' },
+  { label: 'Environment', value: 'Stage', note: 'Adobe I/O Runtime', color: '#12805c' },
+  { label: 'Frontend Stack', value: 'React Spectrum', note: 'React 18 · App Builder CDN', color: '#7c3aed' },
+  { label: 'API Mesh Sources', value: '5', note: 'Magento, Runtime & REST', color: '#eb1000' }
+]
+
+const HERO_CHIPS = [
+  'Adobe React Spectrum',
+  'I/O Runtime (Node 22)',
+  'API Mesh GraphQL',
+  'Magento Open Source'
 ]
 
 const FEATURES = [
@@ -57,16 +64,14 @@ const SAMPLE_ITEMS = [
 export default function App ({ actionConfig }) {
   return (
     <Provider theme={defaultTheme} colorScheme="light">
-      <View minHeight="100vh" backgroundColor="gray-100">
+      <View UNSAFE_className="spectrum-app-shell">
         <View
           elementType="header"
-          backgroundColor="gray-50"
-          borderBottomWidth="thin"
-          borderBottomColor="gray-300"
           paddingX="size-300"
-          paddingY="size-200"
+          paddingY="size-175"
+          UNSAFE_className="app-header"
         >
-          <View maxWidth="1080px" marginX="auto">
+          <View maxWidth="1120px" marginX="auto">
             <Flex justifyContent="space-between" alignItems="center" wrap gap="size-200">
               <Flex alignItems="center" gap="size-150">
                 <View
@@ -81,14 +86,12 @@ export default function App ({ actionConfig }) {
                 </View>
                 <View>
                   <Text UNSAFE_className="brand-title">HelloWorld App</Text>
-                  <View>
-                    <Text UNSAFE_className="muted-copy">Adobe App Builder · React Spectrum UI</Text>
-                  </View>
+                  <Text UNSAFE_className="brand-sub">Adobe App Builder · React Spectrum</Text>
                 </View>
               </Flex>
 
-              <nav aria-label="Primary navigation">
-                <Flex gap="size-250" wrap>
+              <nav aria-label="Primary navigation" className="top-nav">
+                <Flex gap="size-50" wrap>
                   <Link href="#overview" variant="secondary">Overview</Link>
                   <Link href="#action-demo" variant="secondary">Action Demo</Link>
                   <Link href="#features" variant="secondary">Features</Link>
@@ -100,35 +103,42 @@ export default function App ({ actionConfig }) {
           </View>
         </View>
 
-        <View elementType="main" paddingX="size-300" paddingY="size-400">
-          <View maxWidth="1080px" marginX="auto">
-            <Flex direction="column" gap="size-350">
+        <View elementType="main" paddingX="size-300" paddingY="size-450">
+          <View maxWidth="1120px" marginX="auto">
+            <Flex direction="column" gap="size-400">
               <View
                 id="overview"
                 elementType="section"
                 borderRadius="large"
-                padding="size-450"
+                padding="size-600"
                 UNSAFE_className="hero-banner"
               >
-                <Flex direction="column" gap="size-200" maxWidth="700px">
-                  <View>
-                    <Badge variant="info">Starter Template · Stage Workspace</Badge>
-                  </View>
+                <Flex direction="column" gap="size-250" maxWidth="740px">
+                  <span className="hero-eyebrow">
+                    <span className="hero-eyebrow-dot" aria-hidden="true" />
+                    Starter Template · Stage Workspace
+                  </span>
                   <Heading level={1} margin={0} UNSAFE_className="hero-title">
-                    Build fast serverless apps on Adobe App Builder
+                    Build fast serverless apps on{' '}
+                    <span className="hero-gradient-text">Adobe App Builder</span>
                   </Heading>
                   <Text UNSAFE_className="hero-copy">
                     React Spectrum frontend in <code>web-src/</code> connected to Adobe I/O Runtime
                     actions (<code>hello</code> &amp; <code>goodbye</code>) and Magento Open Source via
                     Adobe API Mesh.
                   </Text>
-                  <Flex gap="size-150" wrap>
+                  <Flex gap="size-150" wrap marginTop="size-50">
                     <Button variant="accent" elementType="a" href="#action-demo">
                       Test Live Action
                     </Button>
                     <Button variant="overBackground" elementType="a" href="#newsletter">
                       Subscribe to Newsletter
                     </Button>
+                  </Flex>
+                  <Flex gap="size-100" wrap marginTop="size-100">
+                    {HERO_CHIPS.map((chip) => (
+                      <span key={chip} className="hero-chip">{chip}</span>
+                    ))}
                   </Flex>
                 </Flex>
               </View>
@@ -141,15 +151,21 @@ export default function App ({ actionConfig }) {
                   {SAMPLE_METRICS.map((item) => (
                     <View
                       key={item.label}
-                      backgroundColor="gray-50"
-                      borderWidth="thin"
-                      borderColor="gray-300"
-                      borderRadius="medium"
                       padding="size-250"
+                      UNSAFE_className="surface-card surface-card-interactive"
                     >
-                      <Flex direction="column" gap="size-50">
-                        <Text UNSAFE_className="muted-copy">{item.label}</Text>
-                        <Heading level={2} margin={0}>{item.value}</Heading>
+                      <Flex direction="column" gap="size-75">
+                        <Flex alignItems="center" justifyContent="space-between" gap="size-100">
+                          <Text UNSAFE_className="muted-copy">{item.label}</Text>
+                          <span
+                            className="accent-dot"
+                            style={{ backgroundColor: item.color }}
+                            aria-hidden="true"
+                          />
+                        </Flex>
+                        <Heading level={2} margin={0} UNSAFE_className="metric-value">
+                          {item.value}
+                        </Heading>
                         <Text UNSAFE_className="muted-copy">{item.note}</Text>
                       </Flex>
                     </View>
@@ -161,7 +177,14 @@ export default function App ({ actionConfig }) {
 
               <View id="features" elementType="section">
                 <Flex direction="column" gap="size-200">
-                  <Heading level={2} margin={0}>How This Starter Is Structured</Heading>
+                  <Flex direction="column" gap="size-50">
+                    <Heading level={2} margin={0} UNSAFE_className="section-heading">
+                      How This Starter Is Structured
+                    </Heading>
+                    <Text UNSAFE_className="muted-copy">
+                      Designed for modern Adobe App Builder development with accessible Spectrum UI components.
+                    </Text>
+                  </Flex>
                   <Grid
                     columns={repeat('auto-fit', minmax('size-3000', '1fr'))}
                     gap="size-200"
@@ -169,17 +192,16 @@ export default function App ({ actionConfig }) {
                     {FEATURES.map((feature) => (
                       <View
                         key={feature.title}
-                        backgroundColor="gray-50"
-                        borderWidth="thin"
-                        borderColor="gray-300"
-                        borderRadius="medium"
-                        padding="size-250"
+                        padding="size-300"
+                        UNSAFE_className="surface-card surface-card-interactive"
                       >
-                        <Flex direction="column" gap="size-100">
+                        <Flex direction="column" gap="size-125">
                           <View>
                             <Badge variant="info">{feature.tag}</Badge>
                           </View>
-                          <Heading level={3} margin={0}>{feature.title}</Heading>
+                          <Heading level={3} margin={0} UNSAFE_className="section-heading">
+                            {feature.title}
+                          </Heading>
                           <Text UNSAFE_className="muted-copy">{feature.description}</Text>
                         </Flex>
                       </View>
@@ -191,19 +213,18 @@ export default function App ({ actionConfig }) {
               <View
                 id="items"
                 elementType="section"
-                backgroundColor="gray-50"
-                borderWidth="thin"
-                borderColor="gray-300"
-                borderRadius="medium"
-                padding="size-300"
+                padding="size-350"
+                UNSAFE_className="surface-card"
               >
                 <Flex direction="column" gap="size-200">
-                  <View>
-                    <Heading level={2} margin={0}>Sample Workspace Items</Heading>
+                  <Flex direction="column" gap="size-50">
+                    <Heading level={2} margin={0} UNSAFE_className="section-heading">
+                      Sample Workspace Items
+                    </Heading>
                     <Text UNSAFE_className="muted-copy">
                       Example dataset rendered with Adobe React Spectrum TableView.
                     </Text>
-                  </View>
+                  </Flex>
 
                   <TableView aria-label="Sample Workspace Items" density="regular" overflowMode="wrap">
                     <TableHeader>
@@ -235,26 +256,50 @@ export default function App ({ actionConfig }) {
 
         <View
           elementType="footer"
-          backgroundColor="gray-50"
-          borderTopWidth="thin"
-          borderTopColor="gray-300"
           paddingX="size-300"
-          paddingY="size-400"
+          paddingY="size-500"
+          marginTop="size-400"
+          UNSAFE_className="app-footer"
         >
-          <View maxWidth="1080px" marginX="auto">
-            <Flex direction="column" gap="size-300">
+          <View maxWidth="1120px" marginX="auto">
+            <Flex direction="column" gap="size-350">
               <Flex
                 justifyContent="space-between"
                 alignItems="start"
                 wrap
-                gap="size-300"
+                gap="size-400"
               >
-                <Flex direction="column" gap="size-100" maxWidth="360px">
-                  <Heading level={3} margin={0}>HelloWorld · Adobe App Builder</Heading>
+                <Flex direction="column" gap="size-175" maxWidth="380px">
+                  <Flex alignItems="center" gap="size-125">
+                    <View
+                      width="size-400"
+                      height="size-400"
+                      borderRadius="medium"
+                      UNSAFE_className="brand-badge"
+                    >
+                      <Flex width="100%" height="100%" alignItems="center" justifyContent="center">
+                        <Text UNSAFE_className="brand-badge-letter">A</Text>
+                      </Flex>
+                    </View>
+                    <Heading level={3} margin={0} UNSAFE_className="section-heading">
+                      HelloWorld · Adobe App Builder
+                    </Heading>
+                  </Flex>
                   <Text UNSAFE_className="muted-copy">
-                    React Spectrum frontend hosted on Adobe CDN, powered by Adobe I/O Runtime
+                    Modern React Spectrum frontend hosted on Adobe CDN, powered by Adobe I/O Runtime
                     actions and API Mesh for Magento Open Source.
                   </Text>
+                  <Flex gap="size-200" wrap UNSAFE_className="footer-links">
+                    <a href="https://react-spectrum.adobe.com/" target="_blank" rel="noreferrer">
+                      React Spectrum
+                    </a>
+                    <a href="https://developer.adobe.com/app-builder/docs/overview/" target="_blank" rel="noreferrer">
+                      App Builder Docs
+                    </a>
+                    <a href="https://developer.adobe.com/graphql-mesh-gateway/" target="_blank" rel="noreferrer">
+                      API Mesh Docs
+                    </a>
+                  </Flex>
                 </Flex>
 
                 <FooterNewsletter />
