@@ -2,12 +2,30 @@ const js = require('@eslint/js')
 const globals = require('globals')
 const jest = require('eslint-plugin-jest')
 
+const FRONTEND_TEST_FILES = [
+  'test/spectrumSetup.test.js',
+  'test/newsletter.test.js',
+  'test/footerNewsletter.test.js',
+  'test/actionDemo.test.js',
+  'test/app.test.js'
+]
+
 module.exports = [
   {
-    ignores: ['**/node_modules/**', '**/dist/**', '**/.parcel-cache/**', 'coverage/**']
+    ignores: [
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/.parcel-cache/**',
+      'coverage/**',
+      'testMesh/**',
+      '.mesh/**',
+      '.wrangler/**',
+      '.claude/**'
+    ]
   },
   {
     files: ['actions/**/*.js', 'test/**/*.js'],
+    ignores: FRONTEND_TEST_FILES,
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'commonjs',
@@ -23,6 +41,25 @@ module.exports = [
     files: ['test/**/*.js']
   },
   {
+    files: FRONTEND_TEST_FILES,
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      parserOptions: {
+        ecmaFeatures: { jsx: true }
+      },
+      globals: {
+        ...globals.node,
+        ...globals.browser,
+        ...globals.jest
+      }
+    },
+    rules: {
+      ...js.configs.recommended.rules,
+      'no-unused-vars': 'off'
+    }
+  },
+  {
     files: ['web-src/src/**/*.js'],
     languageOptions: {
       ecmaVersion: 2022,
@@ -30,7 +67,10 @@ module.exports = [
       parserOptions: {
         ecmaFeatures: { jsx: true }
       },
-      globals: globals.browser
+      globals: {
+        ...globals.browser,
+        process: 'readonly'
+      }
     },
     rules: {
       ...js.configs.recommended.rules,

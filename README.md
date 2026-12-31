@@ -1,7 +1,7 @@
 # Hello World — Adobe App Builder Starter
 
 A clean, beginner-friendly **Adobe App Builder** project containing:
-- **Frontend webpage (`web-src/`):** A React 18 single-page app with a starter layout, dummy dashboard cards/table, an interactive **Live Runtime Action Demo** (`hello` & `goodbye`), and a **Newsletter Signup (via API Mesh)** card.
+- **Frontend webpage (`web-src/`):** A React 18 + **Adobe React Spectrum** single-page app built for **App Builder CDN**, featuring a starter layout, `TableView` sample data, an interactive **`ActionDemo`** (`hello` & `goodbye`), and a customer-facing **`FooterNewsletter`** signup form in the footer (calling Magento Open Source via API Mesh).
 - **Backend serverless actions (`actions/`):** Adobe I/O Runtime Node.js web actions (`actions/hello/index.js` and `actions/goodbye/index.js`) that accept `name` and return a JSON greeting.
 - **Adobe API Mesh (`mesh.json`):** A single local GraphQL endpoint (`http://localhost:5000/graphql`) stitching 5 sources together — your App Builder Runtime actions, local Magento 2.4.8 GraphQL, JSONPlaceholder REST, Countries GraphQL, and Country Info REST. See the full handbook in [API_MESH_GUIDE.md](API_MESH_GUIDE.md).
 
@@ -35,13 +35,25 @@ helloworld/
 │   ├── index.html           # HTML entry point
 │   └── src/
 │       ├── index.js         # React root mount
-│       ├── App.js           # Webpage layout, live action caller & API Mesh newsletter form
-│       ├── styles.css       # Page design & responsive layout styles
+│       ├── App.js           # React Spectrum Provider & page layout with footer newsletter
+│       ├── api/
+│       │   └── newsletter.js # API Mesh GraphQL client for subscribeEmailToNewsletter
+│       ├── components/
+│       │   ├── ActionDemo.js       # React Spectrum Runtime action demo (hello & goodbye)
+│       │   └── FooterNewsletter.js # React Spectrum footer newsletter signup form
+│       ├── styles.css       # Minimal base reset & code/hero accent styles
 │       └── config.json      # Auto-generated action URLs (written by `aio app build`/`run`)
 ├── test/
+│   ├── __mocks__/styleMock.js # CSS stub for Jest
+│   ├── setupTests.js        # Guarded jsdom polyfills & jest-dom setup
 │   ├── hello.test.js        # Unit tests for the `hello` action
 │   ├── goodbye.test.js      # Unit tests for the `goodbye` action
-│   └── utils.test.js        # Unit tests for `actions/utils.js`
+│   ├── utils.test.js        # Unit tests for `actions/utils.js`
+│   ├── newsletter.test.js   # Unit tests for API Mesh newsletter client
+│   ├── spectrumSetup.test.js # React Spectrum Jest smoke test
+│   ├── actionDemo.test.js   # Component tests for ActionDemo
+│   ├── footerNewsletter.test.js # Component tests for FooterNewsletter
+│   └── app.test.js          # Layout & footer newsletter integration tests
 ├── app.config.yaml          # App Builder manifest (declares `actions`, `web`, `hello` & `goodbye`)
 ├── mesh.json                # Adobe API Mesh configuration (5 stitched GraphQL/REST sources)
 ├── API_MESH_GUIDE.md        # Step-by-step API Mesh install, setup, usage & troubleshooting guide
@@ -95,7 +107,7 @@ aio app run
 
 ### Step 3: Run Tests & Linter
 ```bash
-npm test      # Runs Jest unit tests (`hello`, `goodbye`, and `utils`)
+npm test      # Runs Jest tests (Node actions/utils + jsdom React Spectrum UI)
 npm run lint  # Runs ESLint on `actions/`, `web-src/src/`, and `test/`
 ```
 
@@ -170,7 +182,7 @@ This project includes a complete **Adobe API Mesh** setup in [mesh.json](mesh.js
 | Source | Handler | Backend |
 | --- | --- | --- |
 | `HelloWorldActions` | `JsonSchema` | `helloworld/hello` & `helloworld/goodbye` Runtime actions |
-| `MagentoGraphQL` | `graphql` | Local Magento 2.4.8 (`http://localhost/m248/pub/graphql`) |
+| `MagentoGraphQL` | `graphql` | `{{env.MAGENTO_GRAPHQL_ENDPOINT}}` (`https://magedemo.logicrayslabs.com/graphql`) |
 | `JsonPlaceholder` | `JsonSchema` | `https://jsonplaceholder.typicode.com` |
 | `CountriesAPI` | `graphql` | `https://countries.trevorblades.com/` |
 | `CountryInfoREST` | `JsonSchema` | `https://date.nager.at/api/v3/CountryInfo/{code}` |
@@ -186,7 +198,9 @@ This project includes a complete **Adobe API Mesh** setup in [mesh.json](mesh.js
    aio api-mesh:run mesh.json
    ```
    *(TypeScript is pinned to `5.x` via `overrides` in `package.json`, and `graphql-import-node` is installed in `devDependencies`, so no extra env vars are needed.)*
-3. Open **`http://localhost:5000/graphql`** in your browser to run queries/mutations across all 5 sources (including Magento's `subscribeEmailToNewsletter`, which is also wired to the **Newsletter Signup** card in `web-src/src/App.js`).
+3. Open **`http://localhost:5000/graphql`** in your browser to run queries/mutations across all 5 sources (including Magento's `subscribeEmailToNewsletter`, which powers the **`FooterNewsletter`** form inside the page footer).
+   - **Frontend endpoint config:** Set `API_MESH_URL` in `.env` (defaults to `http://localhost:5000/graphql`; Parcel inlines it at build time, so rebuild after changing it).
+   - **All `mesh.json` URLs use `{{env.*}}`:** Copy values from `.env.example` into `.env` (e.g., `MAGENTO_GRAPHQL_ENDPOINT`, `HELLOWORLD_ACTIONS_BASE_URL`, `JSONPLACEHOLDER_BASE_URL`, `COUNTRIES_GRAPHQL_ENDPOINT`, `COUNTRYINFO_BASE_URL`).
 
 ### Schema Helper Script
 
