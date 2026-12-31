@@ -13,6 +13,8 @@ describe('App (multi-page HashRouter with React Spectrum UI)', () => {
       ok: true,
       json: async () => ({
         data: {
+          continents: [],
+          countryInfo: null,
           products: {
             total_count: 0,
             page_info: { current_page: 1, page_size: 12, total_pages: 0 },
@@ -63,6 +65,17 @@ describe('App (multi-page HashRouter with React Spectrum UI)', () => {
     await user.click(within(nav).getByRole('link', { name: 'Products' }))
     expect(within(nav).getByRole('link', { name: 'Products' })).toHaveAttribute('aria-current', 'page')
     expect(within(nav).getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('navigates to API Explorer via Header API Explorer link with active aria-current state', async () => {
+    const user = userEvent.setup()
+    render(<App actionConfig={{}} />)
+
+    const nav = screen.getByRole('navigation', { name: 'Primary navigation' })
+    await user.click(within(nav).getByRole('link', { name: 'API Explorer' }))
+
+    expect(await screen.findByRole('heading', { name: 'Country API Explorer' })).toBeInTheDocument()
+    expect(within(nav).getByRole('link', { name: 'API Explorer' })).toHaveAttribute('aria-current', 'page')
   })
 
   it('redirects unknown hash routes back to HomePage', () => {

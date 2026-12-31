@@ -15,7 +15,12 @@ const FRONTEND_TEST_FILES = [
   'test/productsPage.test.js',
   'test/commonComponents.test.js',
   'test/filterSidebar.test.js',
-  'test/skeletonLoaders.test.js'
+  'test/skeletonLoaders.test.js',
+  'test/countries.test.js',
+  'test/copyButton.test.js',
+  'test/countryVisualView.test.js',
+  'test/apiResponseTabs.test.js',
+  'test/apiExplorerPage.test.js'
 ]
 
 module.exports = [

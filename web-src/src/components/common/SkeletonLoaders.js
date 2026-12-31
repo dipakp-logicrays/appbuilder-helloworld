@@ -152,3 +152,63 @@ export function InlineMessageSkeleton ({ label = 'Loading status' }) {
     </div>
   )
 }
+
+export function CountryViewSkeleton ({ variant = 'card', rows = 5 }) {
+  if (variant === 'table') {
+    return (
+      <div
+        className="country-skeleton-table"
+        role="status"
+        aria-busy="true"
+        aria-label="Loading countries"
+      >
+        <div className="product-skeleton-row" aria-hidden="true">
+          <SkeletonBlock width="24%" height="14px" />
+          <SkeletonBlock width="18%" height="14px" />
+          <SkeletonBlock width="22%" height="14px" />
+          <SkeletonBlock width="16%" height="14px" />
+        </div>
+        {Array.from({ length: rows }).map((_, index) => (
+          <div key={index} className="product-skeleton-row" aria-hidden="true">
+            <SkeletonBlock width={`${20 + ((index * 5) % 14)}%`} height="13px" />
+            <SkeletonBlock width="18%" height="13px" />
+            <SkeletonBlock width="20%" height="13px" />
+            <SkeletonBlock width="14%" height="13px" />
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  return (
+    <div
+      className="country-skeleton-card"
+      role="status"
+      aria-busy="true"
+      aria-label="Loading country details"
+    >
+      <div className="country-skeleton-header" aria-hidden="true">
+        <SkeletonBlock variant="circle" width="52px" height="52px" />
+        <div className="country-skeleton-title-stack">
+          <SkeletonBlock width="44%" height="22px" />
+          <SkeletonBlock width="62%" height="14px" />
+        </div>
+      </div>
+
+      <div className="country-skeleton-grid" aria-hidden="true">
+        {Array.from({ length: 6 }).map((_, index) => (
+          <div key={index} className="country-skeleton-fact">
+            <SkeletonBlock width="40%" height="11px" />
+            <SkeletonBlock width="72%" height="15px" />
+          </div>
+        ))}
+      </div>
+
+      <div className="country-skeleton-chips" aria-hidden="true">
+        <SkeletonBlock variant="pill" width="84px" height="28px" />
+        <SkeletonBlock variant="pill" width="96px" height="28px" />
+        <SkeletonBlock variant="pill" width="76px" height="28px" />
+      </div>
+    </div>
+  )
+}

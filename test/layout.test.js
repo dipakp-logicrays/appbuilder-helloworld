@@ -24,13 +24,14 @@ describe('Shared Header, Footer, and Layout', () => {
     window.location.hash = ''
   })
 
-  it('renders shared Header brand and multi-page navigation links (Home, Products, Newsletter)', () => {
+  it('renders shared Header brand and multi-page navigation links (Home, Products, API Explorer, Newsletter)', () => {
     renderWithRouter(<Header />)
 
     expect(screen.getByText('HelloWorld App')).toBeInTheDocument()
     const nav = screen.getByRole('navigation', { name: 'Primary navigation' })
     expect(within(nav).getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/')
     expect(within(nav).getByRole('link', { name: 'Products' })).toHaveAttribute('href', '/products')
+    expect(within(nav).getByRole('link', { name: 'API Explorer' })).toHaveAttribute('href', '/api-explorer')
     expect(within(nav).getByRole('button', { name: 'Newsletter' })).toBeInTheDocument()
   })
 

@@ -22,6 +22,7 @@ export default function Header () {
 
   const isHome = pathname === '/'
   const isProducts = pathname.startsWith('/products')
+  const isExplorer = pathname.startsWith('/api-explorer')
 
   return (
     <View
@@ -49,6 +50,9 @@ export default function Header () {
               </RouterLink>
               <RouterLink to="/products" aria-current={isProducts ? 'page' : undefined}>
                 Products
+              </RouterLink>
+              <RouterLink to="/api-explorer" aria-current={isExplorer ? 'page' : undefined}>
+                API Explorer
               </RouterLink>
               <button
                 type="button"
