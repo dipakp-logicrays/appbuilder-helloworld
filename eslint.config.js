@@ -7,7 +7,12 @@ const FRONTEND_TEST_FILES = [
   'test/newsletter.test.js',
   'test/footerNewsletter.test.js',
   'test/actionDemo.test.js',
-  'test/app.test.js'
+  'test/app.test.js',
+  'test/meshClient.test.js',
+  'test/products.test.js',
+  'test/layout.test.js',
+  'test/productComponents.test.js',
+  'test/productsPage.test.js'
 ]
 
 module.exports = [
