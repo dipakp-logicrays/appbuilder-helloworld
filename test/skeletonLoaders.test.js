@@ -4,6 +4,7 @@ import { render, screen } from '@testing-library/react'
 import {
   AttributeRowsSkeleton,
   CodeResponseSkeleton,
+  CountryViewSkeleton,
   FilterSidebarSkeleton,
   InlineMessageSkeleton,
   ProductGridSkeleton,
@@ -56,5 +57,14 @@ describe('SkeletonLoaders', () => {
     expect(container.querySelectorAll('tbody tr')).toHaveLength(3)
     expect(screen.getByRole('status', { name: 'Calling Runtime action' })).toHaveAttribute('aria-busy', 'true')
     expect(screen.getByRole('status', { name: 'Submitting newsletter subscription' })).toHaveAttribute('aria-busy', 'true')
+  })
+
+  it('renders CountryViewSkeleton with accessible status role for both card and table variants', () => {
+    const { rerender, container } = render(<CountryViewSkeleton variant="card" />)
+    expect(screen.getByRole('status', { name: 'Loading country details' })).toHaveAttribute('aria-busy', 'true')
+    expect(container.querySelectorAll('.country-skeleton-fact')).toHaveLength(6)
+
+    rerender(<CountryViewSkeleton variant="table" rows={4} />)
+    expect(screen.getByRole('status', { name: 'Loading countries' })).toHaveAttribute('aria-busy', 'true')
   })
 })
