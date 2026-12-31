@@ -16,3 +16,4 @@ web-src/src/config.json
 testMesh
 testMesh.txt
 wrangler.toml
+.claude

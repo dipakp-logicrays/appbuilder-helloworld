@@ -1,11 +1,40 @@
-import React, { useState } from 'react'
-import actionConfig from './config.json'
+import React from 'react'
+import {
+  Badge,
+  Button,
+  Cell,
+  Column,
+  Divider,
+  Flex,
+  Grid,
+  Heading,
+  Link,
+  Provider,
+  Row,
+  TableBody,
+  TableHeader,
+  TableView,
+  Text,
+  View,
+  defaultTheme,
+  minmax,
+  repeat
+} from '@adobe/react-spectrum'
+import ActionDemo from './components/ActionDemo'
+import FooterNewsletter from './components/FooterNewsletter'
 
 const SAMPLE_METRICS = [
-  { label: 'Active Actions', value: '2', note: 'hello & goodbye' },
-  { label: 'Environment', value: 'Stage', note: 'Adobe I/O Runtime' },
-  { label: 'Frontend Stack', value: 'React 18', note: 'Parcel Static Bundle' },
-  { label: 'Avg Response', value: '42 ms', note: 'Sample telemetry' }
+  { label: 'Active Actions', value: '2', note: 'hello & goodbye', color: '#1473e6' },
+  { label: 'Environment', value: 'Stage', note: 'Adobe I/O Runtime', color: '#12805c' },
+  { label: 'Frontend Stack', value: 'React Spectrum', note: 'React 18 · App Builder CDN', color: '#7c3aed' },
+  { label: 'API Mesh Sources', value: '5', note: 'Magento, Runtime & REST', color: '#eb1000' }
+]
+
+const HERO_CHIPS = [
+  'Adobe React Spectrum',
+  'I/O Runtime (Node 22)',
+  'API Mesh GraphQL',
+  'Magento Open Source'
 ]
 
 const FEATURES = [
@@ -15,345 +44,281 @@ const FEATURES = [
     description: 'Write Node.js functions in actions/ and expose them as HTTPS endpoints with zero server management.'
   },
   {
-    tag: 'Frontend',
-    title: 'Static CDN Single-Page App',
-    description: 'Build fast React interfaces inside web-src/ that deploy globally alongside your Adobe I/O Runtime actions.'
+    tag: 'UI',
+    title: 'Adobe React Spectrum SPA',
+    description: 'Build accessible React Spectrum interfaces inside web-src/ that deploy globally to Adobe CDN.'
   },
   {
-    tag: 'Workflow',
-    title: 'One-Command Local Dev',
-    description: 'Run aio app run to preview hot-reloading UI changes and test live serverless actions from localhost.'
+    tag: 'Gateway',
+    title: 'Unified API Mesh',
+    description: 'Combine Magento Open Source GraphQL, Runtime actions, and third-party REST APIs behind one endpoint.'
   }
 ]
 
 const SAMPLE_ITEMS = [
-  { id: 'APP-101', name: 'Customer Welcome Banner', owner: 'Dipak Lr', status: 'Active', updated: 'Today' },
-  { id: 'APP-102', name: 'Order Status Webhook', owner: 'Team Stage', status: 'Ready', updated: 'Yesterday' },
-  { id: 'APP-103', name: 'Catalog Sync Worker', owner: 'Team Stage', status: 'Draft', updated: '2 days ago' }
+  { id: 'APP-101', name: 'Customer Welcome Banner', owner: 'Dipak Lr', status: 'Active', variant: 'positive', updated: 'Today' },
+  { id: 'APP-102', name: 'Order Status Webhook', owner: 'Team Stage', status: 'Ready', variant: 'info', updated: 'Yesterday' },
+  { id: 'APP-103', name: 'Catalog Sync Worker', owner: 'Team Stage', status: 'Draft', variant: 'yellow', updated: '2 days ago' }
 ]
 
-const DEFAULT_MESH_URL = 'http://localhost:5000/graphql'
-
-function resolveActionUrl (actionName) {
-  if (!actionConfig || typeof actionConfig !== 'object') {
-    return ''
-  }
-  return actionConfig[`helloworld/${actionName}`] || actionConfig[actionName] || ''
-}
-
-export default function App () {
-  const [name, setName] = useState('Dipak')
-  const [selectedAction, setSelectedAction] = useState('hello')
-  const [loading, setLoading] = useState(false)
-  const [response, setResponse] = useState(null)
-  const [error, setError] = useState('')
-  const [meshUrl, setMeshUrl] = useState(DEFAULT_MESH_URL)
-  const [newsletterEmail, setNewsletterEmail] = useState('')
-  const [newsletterLoading, setNewsletterLoading] = useState(false)
-  const [newsletterResponse, setNewsletterResponse] = useState(null)
-  const [newsletterError, setNewsletterError] = useState('')
-
-  const actionUrl = resolveActionUrl(selectedAction)
-
-  async function handleInvoke (event) {
-    event.preventDefault()
-    setError('')
-    setResponse(null)
-
-    if (!actionUrl) {
-      setError(`URL for helloworld/${selectedAction} not generated yet. Run \`aio app run\` or \`aio app build\` to populate config.json.`)
-      return
-    }
-
-    setLoading(true)
-    const startedAt = performance.now()
-    try {
-      const res = await fetch(actionUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name })
-      })
-      const data = await res.json()
-      const elapsedMs = Math.round(performance.now() - startedAt)
-      if (!res.ok) {
-        throw new Error(data?.error || `HTTP ${res.status}`)
-      }
-      setResponse({ ...data, elapsedMs })
-    } catch (err) {
-      setError(err.message || 'Failed to call Runtime action.')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  async function handleNewsletterSubscribe (event) {
-    event.preventDefault()
-    setNewsletterError('')
-    setNewsletterResponse(null)
-
-    const trimmedEmail = newsletterEmail.trim()
-    if (!trimmedEmail) {
-      setNewsletterError('Please enter an email address.')
-      return
-    }
-
-    setNewsletterLoading(true)
-    const startedAt = performance.now()
-    try {
-      const res = await fetch(meshUrl.trim() || DEFAULT_MESH_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          store: 'default'
-        },
-        body: JSON.stringify({
-          query: `
-            mutation Subscribe($email: String!) {
-              subscribeEmailToNewsletter(email: $email) {
-                status
-              }
-            }
-          `,
-          variables: { email: trimmedEmail }
-        })
-      })
-      const data = await res.json()
-      const elapsedMs = Math.round(performance.now() - startedAt)
-      if (!res.ok) {
-        throw new Error(data?.errors?.[0]?.message || data?.error || `HTTP ${res.status}`)
-      }
-      if (Array.isArray(data?.errors) && data.errors.length > 0) {
-        throw new Error(data.errors[0].message || 'GraphQL error returned by API Mesh.')
-      }
-      setNewsletterResponse({ ...data, elapsedMs })
-    } catch (err) {
-      setNewsletterError(err.message || 'Failed to reach API Mesh endpoint.')
-    } finally {
-      setNewsletterLoading(false)
-    }
-  }
-
+export default function App ({ actionConfig }) {
   return (
-    <div className="page">
-      <header className="topbar">
-        <div className="container topbar-inner">
-          <div className="brand">
-            <span className="brand-badge">A</span>
-            <div>
-              <div className="brand-title">HelloWorld App</div>
-              <div className="brand-sub">Adobe App Builder First Project</div>
-            </div>
-          </div>
-          <nav className="nav">
-            <a href="#overview">Overview</a>
-            <a href="#action-demo">Action Demo</a>
-            <a href="#newsletter">Newsletter</a>
-            <a href="#features">Features</a>
-            <a href="#items">Sample Data</a>
-          </nav>
-        </div>
-      </header>
+    <Provider theme={defaultTheme} colorScheme="light">
+      <View UNSAFE_className="spectrum-app-shell">
+        <View
+          elementType="header"
+          paddingX="size-300"
+          paddingY="size-175"
+          UNSAFE_className="app-header"
+        >
+          <View maxWidth="1120px" marginX="auto">
+            <Flex justifyContent="space-between" alignItems="center" wrap gap="size-200">
+              <Flex alignItems="center" gap="size-150">
+                <View
+                  width="size-450"
+                  height="size-450"
+                  borderRadius="medium"
+                  UNSAFE_className="brand-badge"
+                >
+                  <Flex width="100%" height="100%" alignItems="center" justifyContent="center">
+                    <Text UNSAFE_className="brand-badge-letter">A</Text>
+                  </Flex>
+                </View>
+                <View>
+                  <Text UNSAFE_className="brand-title">HelloWorld App</Text>
+                  <Text UNSAFE_className="brand-sub">Adobe App Builder · React Spectrum</Text>
+                </View>
+              </Flex>
 
-      <main className="container main-content">
-        <section id="overview" className="hero">
-          <span className="pill">Starter Template · Stage Workspace</span>
-          <h1>Build fast serverless apps on Adobe App Builder</h1>
-          <p className="hero-copy">
-            This is a clean starter webpage combining a React frontend in <code>web-src/</code> with
-            Node.js Adobe I/O Runtime actions in <code>actions/hello/index.js</code> and{' '}
-            <code>actions/goodbye/index.js</code>.
-          </p>
-          <div className="hero-actions">
-            <a className="btn btn-primary" href="#action-demo">Test Live Action</a>
-            <a className="btn btn-secondary" href="#items">View Sample Layout</a>
-          </div>
-        </section>
+              <nav aria-label="Primary navigation" className="top-nav">
+                <Flex gap="size-50" wrap>
+                  <Link href="#overview" variant="secondary">Overview</Link>
+                  <Link href="#action-demo" variant="secondary">Action Demo</Link>
+                  <Link href="#features" variant="secondary">Features</Link>
+                  <Link href="#items" variant="secondary">Sample Data</Link>
+                  <Link href="#newsletter" variant="secondary">Newsletter</Link>
+                </Flex>
+              </nav>
+            </Flex>
+          </View>
+        </View>
 
-        <section className="metrics-grid" aria-label="Project Summary">
-          {SAMPLE_METRICS.map((item) => (
-            <article key={item.label} className="card metric-card">
-              <div className="metric-label">{item.label}</div>
-              <div className="metric-value">{item.value}</div>
-              <div className="metric-note">{item.note}</div>
-            </article>
-          ))}
-        </section>
-
-        <section id="action-demo" className="card demo-card">
-          <div className="section-head">
-            <div>
-              <h2>Live Runtime Action Demo</h2>
-              <p className="muted">
-                Calls your <code>helloworld/{selectedAction}</code> Adobe I/O Runtime web action and renders the JSON output.
-              </p>
-            </div>
-            <span className={`status-dot ${actionUrl ? 'online' : 'offline'}`}>
-              {actionUrl ? 'Action Configured' : 'Local Preview'}
-            </span>
-          </div>
-
-          <form className="demo-form" onSubmit={handleInvoke}>
-            <label className="field-label" htmlFor="name-input">Your Name</label>
-            <div className="input-row">
-              <select
-                id="action-select"
-                aria-label="Runtime Action"
-                className="text-input"
-                value={selectedAction}
-                onChange={(e) => {
-                  setSelectedAction(e.target.value)
-                  setError('')
-                  setResponse(null)
-                }}
-                style={{ maxWidth: '200px' }}
+        <View elementType="main" paddingX="size-300" paddingY="size-450">
+          <View maxWidth="1120px" marginX="auto">
+            <Flex direction="column" gap="size-400">
+              <View
+                id="overview"
+                elementType="section"
+                borderRadius="large"
+                padding="size-600"
+                UNSAFE_className="hero-banner"
               >
-                <option value="hello">helloworld/hello</option>
-                <option value="goodbye">helloworld/goodbye</option>
-              </select>
-              <input
-                id="name-input"
-                type="text"
-                className="text-input"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Enter a name..."
-              />
-              <button type="submit" className="btn btn-primary" disabled={loading}>
-                {loading ? 'Calling...' : 'Invoke Action'}
-              </button>
-            </div>
-          </form>
+                <Flex direction="column" gap="size-250" maxWidth="740px">
+                  <span className="hero-eyebrow">
+                    <span className="hero-eyebrow-dot" aria-hidden="true" />
+                    Starter Template · Stage Workspace
+                  </span>
+                  <Heading level={1} margin={0} UNSAFE_className="hero-title">
+                    Build fast serverless apps on{' '}
+                    <span className="hero-gradient-text">Adobe App Builder</span>
+                  </Heading>
+                  <Text UNSAFE_className="hero-copy">
+                    React Spectrum frontend in <code>web-src/</code> connected to Adobe I/O Runtime
+                    actions (<code>hello</code> &amp; <code>goodbye</code>) and Magento Open Source via
+                    Adobe API Mesh.
+                  </Text>
+                  <Flex gap="size-150" wrap marginTop="size-50">
+                    <Button variant="accent" elementType="a" href="#action-demo">
+                      Test Live Action
+                    </Button>
+                    <Button variant="overBackground" elementType="a" href="#newsletter">
+                      Subscribe to Newsletter
+                    </Button>
+                  </Flex>
+                  <Flex gap="size-100" wrap marginTop="size-100">
+                    {HERO_CHIPS.map((chip) => (
+                      <span key={chip} className="hero-chip">{chip}</span>
+                    ))}
+                  </Flex>
+                </Flex>
+              </View>
 
-          {error && <div className="alert alert-error">{error}</div>}
+              <View elementType="section" aria-label="Project Summary">
+                <Grid
+                  columns={repeat('auto-fit', minmax('size-2400', '1fr'))}
+                  gap="size-200"
+                >
+                  {SAMPLE_METRICS.map((item) => (
+                    <View
+                      key={item.label}
+                      padding="size-250"
+                      UNSAFE_className="surface-card surface-card-interactive"
+                    >
+                      <Flex direction="column" gap="size-75">
+                        <Flex alignItems="center" justifyContent="space-between" gap="size-100">
+                          <Text UNSAFE_className="muted-copy">{item.label}</Text>
+                          <span
+                            className="accent-dot"
+                            style={{ backgroundColor: item.color }}
+                            aria-hidden="true"
+                          />
+                        </Flex>
+                        <Heading level={2} margin={0} UNSAFE_className="metric-value">
+                          {item.value}
+                        </Heading>
+                        <Text UNSAFE_className="muted-copy">{item.note}</Text>
+                      </Flex>
+                    </View>
+                  ))}
+                </Grid>
+              </View>
 
-          {response && (
-            <div className="result-box">
-              <div className="result-meta">
-                <span>Response ({response.elapsedMs} ms)</span>
-                <span>{response.runtime}</span>
-              </div>
-              <pre>{JSON.stringify(response, null, 2)}</pre>
-            </div>
-          )}
-        </section>
+              <ActionDemo actionConfig={actionConfig} />
 
-        <section id="newsletter" className="card demo-card">
-          <div className="section-head">
-            <div>
-              <h2>Newsletter Signup (via API Mesh)</h2>
-              <p className="muted">
-                Calls Magento&apos;s <code>subscribeEmailToNewsletter</code> mutation through your single API Mesh endpoint.
-              </p>
-            </div>
-            <span className="status-dot online">GraphQL Mesh</span>
-          </div>
+              <View id="features" elementType="section">
+                <Flex direction="column" gap="size-200">
+                  <Flex direction="column" gap="size-50">
+                    <Heading level={2} margin={0} UNSAFE_className="section-heading">
+                      How This Starter Is Structured
+                    </Heading>
+                    <Text UNSAFE_className="muted-copy">
+                      Designed for modern Adobe App Builder development with accessible Spectrum UI components.
+                    </Text>
+                  </Flex>
+                  <Grid
+                    columns={repeat('auto-fit', minmax('size-3000', '1fr'))}
+                    gap="size-200"
+                  >
+                    {FEATURES.map((feature) => (
+                      <View
+                        key={feature.title}
+                        padding="size-300"
+                        UNSAFE_className="surface-card surface-card-interactive"
+                      >
+                        <Flex direction="column" gap="size-125">
+                          <View>
+                            <Badge variant="info">{feature.tag}</Badge>
+                          </View>
+                          <Heading level={3} margin={0} UNSAFE_className="section-heading">
+                            {feature.title}
+                          </Heading>
+                          <Text UNSAFE_className="muted-copy">{feature.description}</Text>
+                        </Flex>
+                      </View>
+                    ))}
+                  </Grid>
+                </Flex>
+              </View>
 
-          <form className="demo-form" onSubmit={handleNewsletterSubscribe}>
-            <label className="field-label" htmlFor="mesh-url-input">API Mesh Endpoint</label>
-            <input
-              id="mesh-url-input"
-              type="url"
-              className="text-input"
-              value={meshUrl}
-              onChange={(e) => setMeshUrl(e.target.value)}
-              placeholder={DEFAULT_MESH_URL}
-            />
+              <View
+                id="items"
+                elementType="section"
+                padding="size-350"
+                UNSAFE_className="surface-card"
+              >
+                <Flex direction="column" gap="size-200">
+                  <Flex direction="column" gap="size-50">
+                    <Heading level={2} margin={0} UNSAFE_className="section-heading">
+                      Sample Workspace Items
+                    </Heading>
+                    <Text UNSAFE_className="muted-copy">
+                      Example dataset rendered with Adobe React Spectrum TableView.
+                    </Text>
+                  </Flex>
 
-            <label className="field-label" htmlFor="newsletter-email-input">Email Address</label>
-            <div className="input-row">
-              <input
-                id="newsletter-email-input"
-                type="email"
-                className="text-input"
-                value={newsletterEmail}
-                onChange={(e) => setNewsletterEmail(e.target.value)}
-                placeholder="test@example.com"
-                required
-              />
-              <button type="submit" className="btn btn-primary" disabled={newsletterLoading}>
-                {newsletterLoading ? 'Subscribing...' : 'Subscribe'}
-              </button>
-            </div>
-          </form>
+                  <TableView aria-label="Sample Workspace Items" density="regular" overflowMode="wrap">
+                    <TableHeader>
+                      <Column key="id">ID</Column>
+                      <Column key="name" isRowHeader>Module</Column>
+                      <Column key="owner">Owner</Column>
+                      <Column key="status">Status</Column>
+                      <Column key="updated">Updated</Column>
+                    </TableHeader>
+                    <TableBody>
+                      {SAMPLE_ITEMS.map((item) => (
+                        <Row key={item.id}>
+                          <Cell><code>{item.id}</code></Cell>
+                          <Cell>{item.name}</Cell>
+                          <Cell>{item.owner}</Cell>
+                          <Cell>
+                            <Badge variant={item.variant}>{item.status}</Badge>
+                          </Cell>
+                          <Cell>{item.updated}</Cell>
+                        </Row>
+                      ))}
+                    </TableBody>
+                  </TableView>
+                </Flex>
+              </View>
+            </Flex>
+          </View>
+        </View>
 
-          {newsletterError && <div className="alert alert-error">{newsletterError}</div>}
+        <View
+          elementType="footer"
+          paddingX="size-300"
+          paddingY="size-500"
+          marginTop="size-400"
+          UNSAFE_className="app-footer"
+        >
+          <View maxWidth="1120px" marginX="auto">
+            <Flex direction="column" gap="size-350">
+              <Flex
+                justifyContent="space-between"
+                alignItems="start"
+                wrap
+                gap="size-400"
+              >
+                <Flex direction="column" gap="size-175" maxWidth="380px">
+                  <Flex alignItems="center" gap="size-125">
+                    <View
+                      width="size-400"
+                      height="size-400"
+                      borderRadius="medium"
+                      UNSAFE_className="brand-badge"
+                    >
+                      <Flex width="100%" height="100%" alignItems="center" justifyContent="center">
+                        <Text UNSAFE_className="brand-badge-letter">A</Text>
+                      </Flex>
+                    </View>
+                    <Heading level={3} margin={0} UNSAFE_className="section-heading">
+                      HelloWorld · Adobe App Builder
+                    </Heading>
+                  </Flex>
+                  <Text UNSAFE_className="muted-copy">
+                    Modern React Spectrum frontend hosted on Adobe CDN, powered by Adobe I/O Runtime
+                    actions and API Mesh for Magento Open Source.
+                  </Text>
+                  <Flex gap="size-200" wrap UNSAFE_className="footer-links">
+                    <a href="https://react-spectrum.adobe.com/" target="_blank" rel="noreferrer">
+                      React Spectrum
+                    </a>
+                    <a href="https://developer.adobe.com/app-builder/docs/overview/" target="_blank" rel="noreferrer">
+                      App Builder Docs
+                    </a>
+                    <a href="https://developer.adobe.com/graphql-mesh-gateway/" target="_blank" rel="noreferrer">
+                      API Mesh Docs
+                    </a>
+                  </Flex>
+                </Flex>
 
-          {newsletterResponse && (
-            <>
-              <div className="alert alert-success">
-                Subscription status:{' '}
-                <strong>
-                  {newsletterResponse?.data?.subscribeEmailToNewsletter?.status || 'UNKNOWN'}
-                </strong>
-              </div>
-              <div className="result-box">
-                <div className="result-meta">
-                  <span>Response ({newsletterResponse.elapsedMs} ms)</span>
-                  <span>subscribeEmailToNewsletter</span>
-                </div>
-                <pre>{JSON.stringify(newsletterResponse, null, 2)}</pre>
-              </div>
-            </>
-          )}
-        </section>
+                <FooterNewsletter />
+              </Flex>
 
-        <section id="features">
-          <h2 className="section-title">How This Starter Is Structured</h2>
-          <div className="features-grid">
-            {FEATURES.map((feature) => (
-              <article key={feature.title} className="card feature-card">
-                <span className="feature-tag">{feature.tag}</span>
-                <h3>{feature.title}</h3>
-                <p>{feature.description}</p>
-              </article>
-            ))}
-          </div>
-        </section>
+              <Divider size="S" />
 
-        <section id="items" className="card table-card">
-          <div className="section-head">
-            <div>
-              <h2>Sample Workspace Items</h2>
-              <p className="muted">Dummy dataset demonstrating a clean card &amp; table layout.</p>
-            </div>
-          </div>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Module</th>
-                  <th>Owner</th>
-                  <th>Status</th>
-                  <th>Updated</th>
-                </tr>
-              </thead>
-              <tbody>
-                {SAMPLE_ITEMS.map((item) => (
-                  <tr key={item.id}>
-                    <td><code>{item.id}</code></td>
-                    <td>{item.name}</td>
-                    <td>{item.owner}</td>
-                    <td>
-                      <span className={`badge badge-${item.status.toLowerCase()}`}>
-                        {item.status}
-                      </span>
-                    </td>
-                    <td className="muted">{item.updated}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </main>
-
-      <footer className="footer">
-        <div className="container footer-inner">
-          <span>HelloWorld · Adobe App Builder Practice</span>
-          <span>Edit <code>web-src/src/App.js</code> to customize this page</span>
-        </div>
-      </footer>
-    </div>
+              <Flex justifyContent="space-between" alignItems="center" wrap gap="size-150">
+                <Text UNSAFE_className="muted-copy">
+                  HelloWorld · Adobe App Builder Practice
+                </Text>
+                <Text UNSAFE_className="muted-copy">
+                  Built with React 18 &amp; Adobe React Spectrum
+                </Text>
+              </Flex>
+            </Flex>
+          </View>
+        </View>
+      </View>
+    </Provider>
   )
 }

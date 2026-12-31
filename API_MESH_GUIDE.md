@@ -65,7 +65,7 @@ flowchart LR
 - **Adobe I/O CLI** (`@adobe/aio-cli`, tested on `12.0.0`)
 - **Adobe Developer Console** account with this App Builder project linked (`First App` → `Stage`)
 - Deployed web actions in `helloworld` (configured in [app.config.yaml](app.config.yaml) and [web-src/src/config.json](web-src/src/config.json))
-- *(Optional, for Magento testing)* Local Magento 2.4.8 running at `http://localhost/m248/pub/graphql`
+- *(Optional, for Magento testing)* Magento Open Source GraphQL endpoint configured via `MAGENTO_GRAPHQL_ENDPOINT` in `.env` (currently `https://magedemo.logicrayslabs.com/graphql`; local `http://localhost/m248/pub/graphql` also works for local-only runs)
 
 ---
 
@@ -173,7 +173,7 @@ There is **no `./schemas/` folder** checked into the project root:
 | Source Name | Type / Handler | Backend URL | Auth / Creds Needed? |
 | --- | --- | --- | --- |
 | `HelloWorldActions` | REST (`JsonSchema`) | `https://4467363-668copperantlion-stage.adobeio-static.net/api/v1/web/helloworld` | No (`require-adobe-auth: false`) |
-| `MagentoGraphQL` | GraphQL (`graphql`) | `http://localhost/m248/pub/graphql` | Optional (`Store` & `Authorization` headers forwarded) |
+| `MagentoGraphQL` | GraphQL (`graphql`) | `{{env.MAGENTO_GRAPHQL_ENDPOINT}}` (`https://magedemo.logicrayslabs.com/graphql`) | Optional (`Store` & `Authorization` headers forwarded) |
 | `JsonPlaceholder` | REST (`JsonSchema`) | `https://jsonplaceholder.typicode.com` | No |
 | `CountriesAPI` | GraphQL (`graphql`) | `https://countries.trevorblades.com/` | No |
 | `CountryInfoREST` | REST (`JsonSchema`) | `https://date.nager.at/api/v3` | No |
@@ -268,7 +268,7 @@ curl -X POST http://localhost:5000/graphql \
 
 ### 6.2 Testing `MagentoGraphQL` (Local Magento 2.4.8)
 
-Make sure your local Magento server at `http://localhost/m248/pub/graphql` is running before starting API Mesh.
+Make sure your configured `MAGENTO_GRAPHQL_ENDPOINT` in `.env` (currently `https://magedemo.logicrayslabs.com/graphql`) is reachable before starting API Mesh. All 5 source URLs in [mesh.json](mesh.json) use `{{env.*}}` placeholders — see [.env.example](.env.example).
 
 #### Store Config, Products & Categories
 
@@ -360,7 +360,7 @@ curl -X POST http://localhost:5000/graphql \
   -d '{"query":"mutation { subscribeEmailToNewsletter(email: \"test@example.com\") { status } }"}'
 ```
 
-*(You can also test this directly from the **Newsletter Signup** card in [web-src/src/App.js](web-src/src/App.js) by running `aio app run` while API Mesh is running.)*
+*(You can also test this directly from the React Spectrum **`FooterNewsletter`** form inside the page footer by running `aio app run` while API Mesh is running. Set `API_MESH_URL` in `.env` to override the default `http://localhost:5000/graphql` endpoint.)*
 
 ### 6.3 Testing `JsonPlaceholder` (Public REST API)
 
@@ -586,7 +586,7 @@ For subsequent updates (only **one mesh per workspace** is allowed):
 aio api-mesh:update mesh.json
 ```
 
-> **Important (`localhost` caveat):** `http://localhost/m248/pub/graphql` works only for **local** `aio api-mesh:run`. Before deploying to Adobe's cloud edge, replace `localhost` with a publicly reachable HTTPS URL (staging/production Magento or a tunnel).
+> **Important (`env` & `localhost` caveat):** Pass `--env .env` when running `aio api-mesh:create` / `update` so all `{{env.*}}` placeholders resolve. If you point `MAGENTO_GRAPHQL_ENDPOINT` to a local URL like `http://localhost/m248/pub/graphql`, that works only for **local** `aio api-mesh:run` — Adobe's cloud edge requires a publicly reachable HTTPS URL.
 
 ---
 

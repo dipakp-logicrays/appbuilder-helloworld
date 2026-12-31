@@ -5,7 +5,7 @@
         "name": "HelloWorldActions",
         "handler": {
           "JsonSchema": {
-            "baseUrl": "https://4467363-668copperantlion-stage.adobeio-static.net/api/v1/web/helloworld",
+            "baseUrl": "{{env.HELLOWORLD_ACTIONS_BASE_URL}}",
             "operationHeaders": {
               "Content-Type": "application/json"
             },
@@ -38,7 +38,7 @@
         "name": "MagentoGraphQL",
         "handler": {
           "graphql": {
-            "endpoint": "https://magedemo.logicrayslabs.com/graphql",
+            "endpoint": "{{env.MAGENTO_GRAPHQL_ENDPOINT}}",
             "operationHeaders": {
               "Content-Type": "application/json",
               "Store": "{context.headers['store']}",
@@ -51,7 +51,7 @@
         "name": "JsonPlaceholder",
         "handler": {
           "JsonSchema": {
-            "baseUrl": "https://jsonplaceholder.typicode.com",
+            "baseUrl": "{{env.JSONPLACEHOLDER_BASE_URL}}",
             "operationHeaders": {
               "Content-Type": "application/json"
             },
@@ -140,7 +140,7 @@
         "name": "CountriesAPI",
         "handler": {
           "graphql": {
-            "endpoint": "https://countries.trevorblades.com/"
+            "endpoint": "{{env.COUNTRIES_GRAPHQL_ENDPOINT}}"
           }
         }
       },
@@ -148,7 +148,7 @@
         "name": "CountryInfoREST",
         "handler": {
           "JsonSchema": {
-            "baseUrl": "https://date.nager.at/api/v3",
+            "baseUrl": "{{env.COUNTRYINFO_BASE_URL}}",
             "operations": [
               {
                 "type": "Query",
