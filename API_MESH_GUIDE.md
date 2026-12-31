@@ -360,7 +360,7 @@ curl -X POST http://localhost:5000/graphql \
   -d '{"query":"mutation { subscribeEmailToNewsletter(email: \"test@example.com\") { status } }"}'
 ```
 
-*(You can also test this directly from the React Spectrum **`FooterNewsletter`** form inside the page footer by running `aio app run` while API Mesh is running. Set `API_MESH_URL` in `.env` to override the default `http://localhost:5000/graphql` endpoint.)*
+*(You can also test this directly from the React Spectrum **`FooterNewsletter`** form inside the shared page footer across both `#/` and `#/products` by running `aio app run` while API Mesh is running. The Products page (`#/products`) uses the shared [meshClient.js](web-src/src/api/meshClient.js) and [products.js](web-src/src/api/products.js) helpers to search, sort, paginate, and inspect Magento products. Set `API_MESH_URL` in `.env` to override the default `http://localhost:5000/graphql` endpoint.)*
 
 ### 6.3 Testing `JsonPlaceholder` (Public REST API)
 

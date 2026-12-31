@@ -1,7 +1,9 @@
 # Hello World — Adobe App Builder Starter
 
 A clean, beginner-friendly **Adobe App Builder** project containing:
-- **Frontend webpage (`web-src/`):** A React 18 + **Adobe React Spectrum** single-page app built for **App Builder CDN**, featuring a starter layout, `TableView` sample data, an interactive **`ActionDemo`** (`hello` & `goodbye`), and a customer-facing **`FooterNewsletter`** signup form in the footer (calling Magento Open Source via API Mesh).
+- **Frontend webpage (`web-src/`):** A multi-page **React 18 + Adobe React Spectrum** app (`react-router-dom` `HashRouter`) built for **App Builder CDN**, with shared **`Header`**, **`Footer`** (including **`FooterNewsletter`**), and **`Layout`** components:
+  - **Home (`#/`):** Hero, project metrics, interactive **`ActionDemo`** (`hello` & `goodbye`), feature cards, and sample `TableView`.
+  - **Products (`#/products`):** Live **Magento Open Source** product catalog via API Mesh GraphQL with search, sort (`Relevance`, `Price`, `Name`), responsive product card grid, URL-synced pagination (`12`/page), and a React Spectrum **`ProductDetailModal`**.
 - **Backend serverless actions (`actions/`):** Adobe I/O Runtime Node.js web actions (`actions/hello/index.js` and `actions/goodbye/index.js`) that accept `name` and return a JSON greeting.
 - **Adobe API Mesh (`mesh.json`):** A single local GraphQL endpoint (`http://localhost:5000/graphql`) stitching 5 sources together — your App Builder Runtime actions, local Magento 2.4.8 GraphQL, JSONPlaceholder REST, Countries GraphQL, and Country Info REST. See the full handbook in [API_MESH_GUIDE.md](API_MESH_GUIDE.md).
 
@@ -35,25 +37,52 @@ helloworld/
 │   ├── index.html           # HTML entry point
 │   └── src/
 │       ├── index.js         # React root mount
-│       ├── App.js           # React Spectrum Provider & page layout with footer newsletter
+│       ├── App.js           # HashRouter routes (`/` → HomePage, `/products` → ProductsPage)
 │       ├── api/
-│       │   └── newsletter.js # API Mesh GraphQL client for subscribeEmailToNewsletter
+│       │   ├── meshClient.js # Shared API Mesh GraphQL client (env URL, store header, errors)
+│       │   ├── newsletter.js # API Mesh mutation client for subscribeEmailToNewsletter
+│       │   └── products.js   # Magento products GraphQL query & sort helper
+│       ├── utils/
+│       │   └── formatters.js # Pure-JS XSS-safe HTML/entity stripping & currency formatting
 │       ├── components/
-│       │   ├── ActionDemo.js       # React Spectrum Runtime action demo (hello & goodbye)
-│       │   └── FooterNewsletter.js # React Spectrum footer newsletter signup form
-│       ├── styles.css       # Minimal base reset & code/hero accent styles
+│       │   ├── common/             # Cross-page reusable UI primitives
+│       │   │   ├── BrandLogo.js    # Gradient Adobe emblem mark
+│       │   │   ├── HeroBanner.js   # Reusable Spectrum gradient hero section
+│       │   │   ├── PaginationBar.js # Reusable Prev/Next pagination bar
+│       │   │   ├── ProductMedia.js # Lazy image with error fallback placeholder
+│       │   │   └── StockBadge.js   # Stock status Badge mapper
+│       │   ├── layout/             # Shared site shell
+│       │   │   ├── Header.js       # Multi-page top header (Home, Products, Newsletter)
+│       │   │   ├── Footer.js       # Shared footer wrapping FooterNewsletter
+│       │   │   └── Layout.js       # Spectrum Provider + Header + main + Footer
+│       │   ├── actions/
+│       │   │   └── ActionDemo.js   # React Spectrum Runtime action demo (hello & goodbye)
+│       │   ├── newsletter/
+│       │   │   └── FooterNewsletter.js # React Spectrum footer newsletter signup form
+│       │   └── products/
+│       │       ├── ProductCard.js      # Responsive product card
+│       │       └── ProductDetailModal.js # React Spectrum Dialog modal for product details
+│       ├── pages/
+│       │   ├── HomePage.js         # Home route (`#/`)
+│       │   └── ProductsPage.js     # Product search/sort/pagination page (`#/products`)
+│       ├── styles.css       # Modern Spectrum theme polish, grid & modal styles
 │       └── config.json      # Auto-generated action URLs (written by `aio app build`/`run`)
 ├── test/
-│   ├── __mocks__/styleMock.js # CSS stub for Jest
-│   ├── setupTests.js        # Guarded jsdom polyfills & jest-dom setup
-│   ├── hello.test.js        # Unit tests for the `hello` action
-│   ├── goodbye.test.js      # Unit tests for the `goodbye` action
-│   ├── utils.test.js        # Unit tests for `actions/utils.js`
-│   ├── newsletter.test.js   # Unit tests for API Mesh newsletter client
-│   ├── spectrumSetup.test.js # React Spectrum Jest smoke test
-│   ├── actionDemo.test.js   # Component tests for ActionDemo
+│   ├── __mocks__/styleMock.js   # CSS stub for Jest
+│   ├── setupTests.js            # Guarded jsdom polyfills & jest-dom setup
+│   ├── hello.test.js            # Unit tests for the `hello` action
+│   ├── goodbye.test.js          # Unit tests for the `goodbye` action
+│   ├── utils.test.js            # Unit tests for `actions/utils.js`
+│   ├── meshClient.test.js       # Unit tests for shared API Mesh GraphQL client
+│   ├── newsletter.test.js       # Unit tests for API Mesh newsletter client
+│   ├── products.test.js         # Unit tests for Magento products helper & HTML decoding
+│   ├── spectrumSetup.test.js    # React Spectrum Jest smoke test
+│   ├── layout.test.js           # Tests for shared Header, Footer & Layout
+│   ├── actionDemo.test.js       # Component tests for ActionDemo
 │   ├── footerNewsletter.test.js # Component tests for FooterNewsletter
-│   └── app.test.js          # Layout & footer newsletter integration tests
+│   ├── productComponents.test.js # Tests for ProductCard & ProductDetailModal
+│   ├── productsPage.test.js     # Integration tests for ProductsPage
+│   └── app.test.js              # Multi-page HashRouter & shared shell tests
 ├── app.config.yaml          # App Builder manifest (declares `actions`, `web`, `hello` & `goodbye`)
 ├── mesh.json                # Adobe API Mesh configuration (5 stitched GraphQL/REST sources)
 ├── API_MESH_GUIDE.md        # Step-by-step API Mesh install, setup, usage & troubleshooting guide
@@ -198,7 +227,7 @@ This project includes a complete **Adobe API Mesh** setup in [mesh.json](mesh.js
    aio api-mesh:run mesh.json
    ```
    *(TypeScript is pinned to `5.x` via `overrides` in `package.json`, and `graphql-import-node` is installed in `devDependencies`, so no extra env vars are needed.)*
-3. Open **`http://localhost:5000/graphql`** in your browser to run queries/mutations across all 5 sources (including Magento's `subscribeEmailToNewsletter`, which powers the **`FooterNewsletter`** form inside the page footer).
+3. Open **`http://localhost:5000/graphql`** in your browser to run queries/mutations across all 5 sources (including Magento's `products` catalog search and `subscribeEmailToNewsletter`, powering the **`#/products`** page and the shared **`FooterNewsletter`** form).
    - **Frontend endpoint config:** Set `API_MESH_URL` in `.env` (defaults to `http://localhost:5000/graphql`; Parcel inlines it at build time, so rebuild after changing it).
    - **All `mesh.json` URLs use `{{env.*}}`:** Copy values from `.env.example` into `.env` (e.g., `MAGENTO_GRAPHQL_ENDPOINT`, `HELLOWORLD_ACTIONS_BASE_URL`, `JSONPLACEHOLDER_BASE_URL`, `COUNTRIES_GRAPHQL_ENDPOINT`, `COUNTRYINFO_BASE_URL`).
 

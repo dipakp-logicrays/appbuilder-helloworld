@@ -1,4 +1,6 @@
-export const DEFAULT_MESH_URL = 'http://localhost:5000/graphql'
+import { DEFAULT_MESH_URL, getDefaultMeshUrl, executeMeshQuery } from './meshClient'
+
+export { DEFAULT_MESH_URL, getDefaultMeshUrl }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
@@ -9,12 +11,6 @@ const SUBSCRIBE_MUTATION = `
     }
   }
 `
-
-export function getDefaultMeshUrl () {
-  // Exact static member access so Parcel v2 can inline process.env.API_MESH_URL at build time.
-  const configured = process.env.API_MESH_URL
-  return configured && configured.trim() ? configured.trim() : DEFAULT_MESH_URL
-}
 
 export function isValidEmail (email) {
   if (typeof email !== 'string') {
@@ -63,43 +59,18 @@ export async function subscribeToNewsletter (
     throw new Error('Please enter a valid email address.')
   }
 
-  const endpoint = (typeof meshUrl === 'string' && meshUrl.trim())
-    ? meshUrl.trim()
-    : getDefaultMeshUrl()
+  const data = await executeMeshQuery(
+    SUBSCRIBE_MUTATION,
+    { email: trimmedEmail },
+    {
+      meshUrl,
+      store,
+      fetchImpl,
+      networkErrorMessage: 'Failed to reach the newsletter service. Please try again.'
+    }
+  )
 
-  let res
-  try {
-    res = await fetchImpl(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        store
-      },
-      body: JSON.stringify({
-        query: SUBSCRIBE_MUTATION,
-        variables: { email: trimmedEmail }
-      })
-    })
-  } catch {
-    throw new Error('Failed to reach the newsletter service. Please try again.')
-  }
-
-  let data = null
-  try {
-    data = await res.json()
-  } catch {
-    data = null
-  }
-
-  if (!res.ok) {
-    throw new Error(data?.errors?.[0]?.message || data?.error || `HTTP ${res.status}`)
-  }
-
-  if (Array.isArray(data?.errors) && data.errors.length > 0) {
-    throw new Error(data.errors[0].message || 'GraphQL error returned by API Mesh.')
-  }
-
-  const status = data?.data?.subscribeEmailToNewsletter?.status
+  const status = data?.subscribeEmailToNewsletter?.status
   if (!status) {
     throw new Error('Newsletter service returned an unexpected response.')
   }

@@ -1,13 +1,26 @@
 /** @jest-environment jsdom */
 import React from 'react'
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import App from '../web-src/src/App'
 
 jest.mock('../web-src/src/config.json', () => ({}), { virtual: true })
 
-describe('App (React Spectrum UI)', () => {
+describe('App (multi-page HashRouter with React Spectrum UI)', () => {
   beforeEach(() => {
-    global.fetch = jest.fn()
+    window.location.hash = ''
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        data: {
+          products: {
+            total_count: 0,
+            page_info: { current_page: 1, page_size: 12, total_pages: 0 },
+            items: []
+          }
+        }
+      })
+    })
   })
 
   it('wraps App root in React Spectrum Provider with defaultTheme and colorScheme light', () => {
@@ -15,51 +28,56 @@ describe('App (React Spectrum UI)', () => {
     expect(container.querySelector('[class*="spectrum--light"]')).toBeInTheDocument()
   })
 
-  it('renders header brand, navigation links (including #newsletter), hero section, metrics cards, features, and sample TableView with aria-label', () => {
+  it('renders HomePage on default route with shared Header and Footer containing single FooterNewsletter', () => {
     render(<App actionConfig={{}} />)
 
-    expect(screen.getByText('HelloWorld App')).toBeInTheDocument()
-    const nav = screen.getByRole('navigation', { name: 'Primary navigation' })
-    expect(within(nav).getByRole('link', { name: 'Overview' })).toHaveAttribute('href', '#overview')
-    expect(within(nav).getByRole('link', { name: 'Action Demo' })).toHaveAttribute('href', '#action-demo')
-    expect(within(nav).getByRole('link', { name: 'Features' })).toHaveAttribute('href', '#features')
-    expect(within(nav).getByRole('link', { name: 'Sample Data' })).toHaveAttribute('href', '#items')
-    expect(within(nav).getByRole('link', { name: 'Newsletter' })).toHaveAttribute('href', '#newsletter')
+    expect(screen.getByRole('banner')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Build fast serverless apps on/i })).toBeInTheDocument()
 
-    expect(screen.getByRole('heading', { name: /Build fast serverless apps on Adobe App Builder/i })).toBeInTheDocument()
-    expect(screen.getByText('Active Actions')).toBeInTheDocument()
-    expect(screen.getByText('How This Starter Is Structured')).toBeInTheDocument()
-    expect(screen.getByRole('grid', { name: 'Sample Workspace Items' })).toBeInTheDocument()
-  })
-
-  it('renders ActionDemo inside main content', () => {
-    render(<App actionConfig={{}} />)
-    const main = screen.getByRole('main')
-    expect(within(main).getByRole('heading', { name: 'Live Runtime Action Demo' })).toBeInTheDocument()
-  })
-
-  it('renders exactly one newsletter subscription form inside the footer contentinfo landmark with id="newsletter"', () => {
-    render(<App actionConfig={{}} />)
     const footer = screen.getByRole('contentinfo')
-
     expect(footer.querySelector('#newsletter')).toBeInTheDocument()
     expect(within(footer).getByRole('heading', { name: 'Subscribe to our Newsletter' })).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'Subscribe' })).toHaveLength(1)
   })
 
-  it('removes the old mid-page newsletter demo card with raw endpoint input', () => {
+  it('navigates from HomePage to ProductsPage via Header Products link while keeping same shared Header and Footer', async () => {
+    const user = userEvent.setup()
+    render(<App actionConfig={{}} />)
+
+    await user.click(screen.getByRole('link', { name: 'Products' }))
+
+    expect(await screen.findByRole('heading', { name: 'Product Catalog' })).toBeInTheDocument()
+    expect(screen.getByRole('banner')).toBeInTheDocument()
+    expect(screen.getByRole('contentinfo').querySelector('#newsletter')).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Subscribe' })).toHaveLength(1)
+  })
+
+  it('updates header navigation links to multi-page routes with active aria-current state', async () => {
+    const user = userEvent.setup()
+    render(<App actionConfig={{}} />)
+
+    const nav = screen.getByRole('navigation', { name: 'Primary navigation' })
+    expect(within(nav).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
+    expect(within(nav).getByRole('link', { name: 'Products' })).not.toHaveAttribute('aria-current')
+
+    await user.click(within(nav).getByRole('link', { name: 'Products' }))
+    expect(within(nav).getByRole('link', { name: 'Products' })).toHaveAttribute('aria-current', 'page')
+    expect(within(nav).getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('redirects unknown hash routes back to HomePage', () => {
+    window.location.hash = '#/does-not-exist'
+    render(<App actionConfig={{}} />)
+
+    expect(screen.getByRole('heading', { name: /Build fast serverless apps on/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('renders ActionDemo and sample TableView inside HomePage main landmark', () => {
     render(<App actionConfig={{}} />)
     const main = screen.getByRole('main')
 
-    expect(within(main).queryByText(/Newsletter Signup \(via API Mesh\)/i)).not.toBeInTheDocument()
-    expect(screen.queryByLabelText(/API Mesh Endpoint/i)).not.toBeInTheDocument()
-  })
-
-  it('renders footer branding alongside the FooterNewsletter form', () => {
-    render(<App actionConfig={{}} />)
-    const footer = screen.getByRole('contentinfo')
-
-    expect(within(footer).getByText('HelloWorld · Adobe App Builder')).toBeInTheDocument()
-    expect(within(footer).getByLabelText('Email Address')).toBeInTheDocument()
+    expect(within(main).getByRole('heading', { name: 'Live Runtime Action Demo' })).toBeInTheDocument()
+    expect(within(main).getByRole('grid', { name: 'Sample Workspace Items' })).toBeInTheDocument()
   })
 })

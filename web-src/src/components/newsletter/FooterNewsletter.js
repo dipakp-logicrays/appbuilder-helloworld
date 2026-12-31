@@ -10,7 +10,8 @@ import {
   TextField,
   View
 } from '@adobe/react-spectrum'
-import { isValidEmail, subscribeToNewsletter } from '../api/newsletter'
+import { isValidEmail, subscribeToNewsletter } from '../../api/newsletter'
+import { InlineMessageSkeleton } from '../common/SkeletonLoaders'
 
 const CLEAR_EMAIL_STATUSES = new Set(['SUBSCRIBED', 'UNCONFIRMED'])
 
@@ -107,6 +108,10 @@ export default function FooterNewsletter ({ meshUrl, store }) {
             </Button>
           </div>
         </Form>
+
+        {loading && !feedback && (
+          <InlineMessageSkeleton label="Submitting newsletter subscription" />
+        )}
 
         {feedback && (
           <InlineAlert variant={feedback.variant}>

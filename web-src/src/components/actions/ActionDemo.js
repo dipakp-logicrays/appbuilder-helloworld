@@ -13,7 +13,8 @@ import {
   TextField,
   View
 } from '@adobe/react-spectrum'
-import defaultActionConfig from '../config.json'
+import defaultActionConfig from '../../config.json'
+import { CodeResponseSkeleton } from '../common/SkeletonLoaders'
 
 function resolveActionUrl (actionConfig, actionName) {
   if (!actionConfig || typeof actionConfig !== 'object') {
@@ -128,6 +129,10 @@ export default function ActionDemo ({ actionConfig = defaultActionConfig }) {
             </Button>
           </div>
         </Form>
+
+        {loading && !response && (
+          <CodeResponseSkeleton label="Calling Runtime action" />
+        )}
 
         {error && (
           <InlineAlert variant="negative">
